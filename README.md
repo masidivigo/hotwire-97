@@ -1,6 +1,6 @@
-# Hotwire 97 · Android Alpha 03.1 HD
+# Hotwire 97 · Android Alpha 04 City
 
-Versione 0.3.1-alpha, codice 4, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+Versione 0.4.0-alpha, codice 5, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
 
 ## Gioco
 
@@ -30,3 +30,11 @@ Il codice sorgente, la grafica procedurale e le istruzioni per la compilazione s
 ## Riferimenti di design
 
 Per i semafori e la visuale regolabile abbiamo preso spunto dalle descrizioni di [Bencepapa/gta](https://github.com/Bencepapa/gta) e [SwapCityClassic](https://github.com/brentshiely/SwapCityClassic). Le implementazioni in Hotwire sono originali.
+
+## Alpha 04 City
+
+Ogni edificio ha una base fissa e un tetto che si allarga in prospettiva in funzione dell’altezza. Il punto di fuga segue il giocatore, anche quando la telecamera anticipa una curva. La scena è disegnata in Canvas 2D con proiezione prospettica. Per limitare il lavoro a ogni fotogramma il motore seleziona gli edifici nelle celle vicine alla visuale.
+
+La torre WAVE 97, vicino all’incrocio di partenza, è un riferimento visivo. Nei distretti industriali si distinguono lucernari e comignoli animati. Le ombre cambiano direzione e le finestre si accendono progressivamente al crepuscolo. L’idea di caratterizzare i luoghi attraverso l’architettura è ispirata a [GTA Geelong](https://github.com/BradleyFord/gta-geelong). La geometria, il codice e la grafica di Hotwire sono originali.
+
+Eseguire anche `python tests/city.py` per verificare la proiezione agli incroci e `python tests/signals.py` per la logica dei semafori.
