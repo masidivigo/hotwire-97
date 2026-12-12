@@ -1,0 +1,35 @@
+name: Android Alpha
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Compila e verifica APK
+        env:
+          SIGNING_KEY: ${{ secrets.HOTWIRE_ALPHA_BASE64 }}
+          HW_PASS: ${{ secrets.HOTWIRE_ALPHA_PASSWORD }}
+        run: |
+          export KEY="$RUNNER_TEMP/alpha.p12"
+          if [[ -n "$SIGNING_KEY" ]]; then
+            printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEY"
+          else
+            echo "::warning::Chiave temporanea. Questo APK richiede una nuova installazione."
+          fi
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: Hotwire97-Android
+          path: Hotwire97-Alpha-02.apk
