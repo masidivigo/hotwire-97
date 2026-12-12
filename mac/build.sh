@@ -26,7 +26,7 @@ for arch in arm64 x86_64; do
   xcrun swiftc -swift-version 5 -O -target "$arch-apple-macosx12.0" mac/main.swift -o "$work/$arch"
 done
 lipo -create "$work/arm64" "$work/x86_64" -output "$base/MacOS/Hotwire97"
-lipo -verify_arch arm64 x86_64 "$base/MacOS/Hotwire97"
+lipo "$base/MacOS/Hotwire97" -verify_arch arm64 x86_64
 swift mac/icon.swift
 mkdir "$work/Game.iconset"
 for n in 16 32 128 256 512; do
