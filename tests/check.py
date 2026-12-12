@@ -33,7 +33,7 @@ with sync_playwright() as pw:
   p.tap('#contBtn')
   assert ev('__G.P.car.col==="#f43932" && __G.G.money===8000 && __G.G.heat>=6 && __G.G.mission.time>23')
   assert ev('hotBack()')
-  p.tap('#pause')
+  p.tap('#zoomChoice');assert ev("__G.G.state==='pause' && localStorage.getItem('hwCamera')==='1'");p.tap('#bigmap')
   ev("__G.endRun('bust')")
   assert ev("(__G.loadSave().money===6000 && __G.loadSave().lives===2)")
   p.reload();p.tap('#contBtn')

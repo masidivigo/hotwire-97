@@ -93,6 +93,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #hint{width:96px;height:96px;background:radial-gradient(circle,#fff4 0 23%,#14162a42 24%);border:2px solid #fff6}
 @media(max-height:400px){#mini{width:66px;height:66px}.tl,.tr{padding:5px}.sbtn{width:28px;height:25px;line-height:25px}}
 @media(max-height:365px){#bFire{right:117px;bottom:90px}.tr{padding:4px}#mini{width:57px;height:57px}}
+#zoomChoice{font:bold 13px monospace;color:#ffda65;border:1px solid #ffca47;border-radius:6px;padding:8px 16px;background:#131623}
+#bigmap{width:min(72vw,56vh);max-height:56vh}
 </style>
 </head>
 <body>
@@ -123,7 +125,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <div class="ov" id="title">
   <canvas id="sky" width="480" height="216"></canvas>
   <div id="cover">
-    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 03 · HD</div>
+    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 03.1 · HD</div>
     <h1>HOTWIRE<span>97</span></h1>
     <p>Rispondi ai telefoni gialli. Completa gli incarichi.<br>Arriva a <b>$30.000</b> con tre vite.</p>
     <div id="contBtn"></div>
@@ -134,7 +136,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 </div>
 <div class="ov" id="msg"><h2 id="mh"></h2><p id="mp"></p></div>
 <div class="ov" id="rot"><h2>↻</h2><p>Gira il telefono in orizzontale<br>per giocare meglio</p><div class="go2" id="rotOk">Gioca in verticale lo stesso</div></div>
-<div class="ov" id="pause"><h2>PAUSA</h2><p>Tocca per riprendere</p><canvas id="bigmap" width="162" height="112"></canvas></div>
+<div class="ov" id="pause"><h2>PAUSA</h2><p>Tocca la mappa per riprendere</p><button id="zoomChoice"></button><canvas id="bigmap" width="162" height="112"></canvas></div>
 
 <script>
 (() => {
@@ -1142,6 +1144,17 @@ const P = { x: 520, y: 584, a: -Math.PI / 2, hp: 100, car: null, hitCd: 0, anim:
 const SPAWN = { x: 520, y: 584 };
 let cars = [], peds = [], parts = [], texts = [], booths = [], shots = [], crates = [];
 const cam = { x: 0, y: 0, z: 1 };
+let cameraMode=0;
+try{cameraMode=Number(localStorage.getItem('hwCamera'))||0;}catch(e){}
+const cameraModes=['Dinamica','Classica','Ravvicinata'];
+if(!cameraModes[cameraMode])cameraMode=0;
+function labelCamera(){$('zoomChoice').textContent='Visuale · '+cameraModes[cameraMode]+'  ›';}
+labelCamera();
+$('zoomChoice').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();
+  cameraMode=(cameraMode+1)%cameraModes.length;labelCamera();
+  try{localStorage.setItem('hwCamera',String(cameraMode));}catch(e){}
+});
 let last = 0, toastT = 0, endT = 0, endKind = null;
 
 const CAR_COLS = ['#c2362f', '#2f5fc2', '#2f9e5a', '#e0c030', '#e8e8e8', '#33333a', '#e07a20', '#7a3fa0', '#2fa3a3', '#a0a0a8'];
@@ -1328,6 +1341,44 @@ function mkCar(x, y, a, kind, drv) {
 }
 function carSpr(c) { return carSprite(c.col, c.kind === 'police' ? 'police' : c.kind === 'wreck' ? 'wreck' : c.sub ? c.sub : c.taxi ? 'taxi' : c.body); }
 
+// Directions 0 and 2 run east/west. Give both axes a red clearance interval.
+function hasLights(i,j){
+  return EDGE[i][j].filter(Boolean).length>=3 && AXX.wid[i]+AXY.wid[j]>=5;
+}
+function lightAt(i,j,d,time=G.time){
+  const phase=(time+(i*7+j*11)%16+(d%2)*8)%16;
+  return phase<5.5?'green':phase<6.7?'amber':'red';
+}
+function approachLimit(c,speed){
+  const {ix:i,jy:j}=c.node,d=c.dir;
+  if(c.decided||!hasLights(i,j)||c.sub==='amb'||c.sub==='fire')return Infinity;
+  const ahead=(cxs[i]-c.x)*DX[d]+(cys[j]-c.y)*DY[d];
+  const gap=ahead-(d%2?lh[j]:lv[i])*2-25;
+  if(gap < -3 || gap>80)return Infinity;
+  const state=lightAt(i,j,d);
+  if(state==='green'||(state==='amber'&&gap<speed*speed/440+2))return Infinity;
+  return gap<1?0:Math.min(gap*3,Math.sqrt(300*gap));
+}
+function signals(cx,cy,inV){
+  for(const [i,j] of NODELIST){
+    if(!inV(cxs[i],cys[j],65)||!hasLights(i,j))continue;
+    for(let d=0;d<4;d++){
+      if(!EDGE[i][j][(d+2)%4])continue;
+      const front=(d%2?lh[j]:lv[i])*2+15,side=(d%2?lv[i]:lh[j])*2;
+      ctx.save();ctx.translate(cxs[i]-cx,cys[j]-cy);ctx.rotate(d*Math.PI/2);
+      fr(ctx,-front,0,1.25,side-1,'#eee9d9cc');
+      ctx.translate(-front,side+3);ctx.rotate(-d*Math.PI/2);
+      const state=lightAt(i,j,d);
+      fr(ctx,-1,0,2,6,'#272e39');fr(ctx,-2.5,-5.5,5,11,'#141923');
+      fr(ctx,-2.5,-5.5,.5,11,'#aab0aa');
+      for(const [name,y,col] of [['red',-3.3,'#ff453d'],['amber',0,'#ffbd35'],['green',3.3,'#36f69e']]){
+        if(state===name){circ(ctx,0,y,3.8,col+'40');circ(ctx,0,y,1.6,col);circ(ctx,-.4,y-.5,.55,'#fff9da');}
+        else circ(ctx,0,y,1.25,'#363e49');
+      }
+      ctx.restore();
+    }
+  }
+}
 function laneTarget(c, L) {
   const n = c.node;
   switch (c.dir) {
@@ -1440,7 +1491,7 @@ function updateCar(c, dt) {
   } else if (c.drv === 'ai') {
     const chase = stars() > 0 && c.kind === 'police';
     let vt = c.kind === 'police' ? 58 : 46 * c.vmul;
-    let tx, ty, direct = false;
+    let tx, ty, direct = false,limit=Infinity;
     if (chase) {
       const dist = Math.hypot(P.x - c.x, P.y - c.y);
       if (dist < 130 && los(c.x, c.y, P.x, P.y)) direct = true;
@@ -1449,6 +1500,7 @@ function updateCar(c, dt) {
     if (direct) { tx = P.x + (P.car ? P.car.vx * .35 : 0); ty = P.y + (P.car ? P.car.vy * .35 : 0); c.decided = false; c.wasDirect = true; }
     else {
       if (c.wasDirect) { c.wasDirect = false; reacquire(c); }
+      if(!chase)limit=approachLimit(c,spd);
       const n = c.node, cx = cxs[n.ix], cy = cys[n.jy];
       if (!c.decided) {
         const ahead = (cx - c.x) * DX[c.dir] + (cy - c.y) * DY[c.dir];
@@ -1466,9 +1518,14 @@ function updateCar(c, dt) {
     const want = Math.atan2(ty - c.y, tx - c.x);
     steer = clamp(wrap(want - c.a) * 2.6, -1, 1);
     gas = clamp((vt - spd) / 22, -1, 1);
-    if (!direct && blockedAhead(c, 22 + spd * .35)) gas = -1;
+    if(!direct && blockedAhead(c,22+spd*.35))limit=0;
     else if (direct && blockedAhead(c, 14) && spd > 30) gas = -0.3;
-    if (c.rev > 0) { c.rev -= dt; gas = -1; steer = -steer; }
+    if(limit<vt){
+      c.rev=0;c.stuck=0;
+      gas=clamp((limit-spd)/12,-1,1);
+      if(limit===0 && spd<12){gas=0;c.vx=c.vy=0;}
+    }
+    else if (c.rev > 0) { c.rev -= dt; gas = -1; steer = -steer; }
     else if (spd < 5 && gas > 0.3) { c.stuck += dt; if (c.stuck > 1.3) { c.stuck = 0; c.rev = 0.9; } }
     else c.stuck = 0;
     if (c.kind === 'police' && !chase) { if (!c.sirenOff) c.sirenOff = true; }
@@ -2098,6 +2155,9 @@ function drawCar(c, cx, cy) {
   ctx.save(); ctx.translate(x + 2, y + 2); ctx.rotate(a); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-(sw / 2 - 1), -(sh / 2 - 1), sw - 2, sh - 2); ctx.restore();
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   ctx.drawImage(sp,-sw/2,-sh/2,sw,sh);
+  if(c.drv && c.kind!=='wreck' && ((c===P.car && INP.brake)||(c.drv==='ai'&&Math.hypot(c.vx,c.vy)<2))){
+    for(const side of [-1,1])circ(ctx,1-sw/2,side*(sh/2-2.5),1,'#ff3929');
+  }
   if ((c.sub === 'amb' || c.sub === 'fire') && c.kind !== 'wreck') { const f = Math.floor(G.time * 5) % 2; ctx.fillStyle = f ? '#ff2a2a' : '#ffffff'; ctx.fillRect(-1, -3, 2, 2); ctx.fillStyle = f ? '#ffffff' : '#ff2a2a'; ctx.fillRect(-1, 1, 2, 2); }
   if (c.kind === 'police' && c.drv) { const f = Math.floor(G.time * 6) % 2; ctx.fillStyle = f ? '#ff2a2a' : '#3a5cff'; ctx.fillRect(-1, -3, 2, 3); ctx.fillStyle = f ? '#3a5cff' : '#ff2a2a'; ctx.fillRect(-1, 0, 2, 3); }
   if (c.burn > 0) { ctx.fillStyle = Math.random() < .5 ? '#ff7a1a' : '#ffd23f'; ctx.fillRect(-4 + (Math.random() * 6 | 0), -3 + (Math.random() * 5 | 0), 3, 3); }
@@ -2164,8 +2224,8 @@ function drawBuildings(cx, cy, vw, vh) {
 }
 function render(dt=1/60) {
   const cw = viewW, ch = viewH;
-  const spd0 = P.car ? Math.hypot(P.car.vx, P.car.vy) : 0, zt = 1;
-  cam.z += (zt - cam.z) * (1-Math.pow(0.96,dt*60));
+  const spd0 = P.car ? Math.hypot(P.car.vx, P.car.vy) : 0, zt = cameraMode===2?1.32:cameraMode===1?1:1.10-.28*clamp((spd0-25)/125,0,1);
+  cam.z=Math.abs(zt-cam.z)<.001?zt:cam.z+(zt-cam.z)*(1-Math.pow(.95,dt*60));
   const Z = cam.z, vw = cw / Z, vh = ch / Z;
   let lx = 0, ly = 0;
   if (P.car) { lx = P.car.vx * 0.35; ly = P.car.vy * 0.35; }
@@ -2226,6 +2286,7 @@ function render(dt=1/60) {
     if (sh.k === 'rocket') { ctx.fillStyle = '#ddd'; ctx.fillRect(x - 2, y - 1, 4, 2); ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 2 - Math.sign(sh.vx) * 2, y - 1, 2, 2); }
     else { ctx.fillStyle = '#ffe98a'; ctx.fillRect(x - 1, y - 1, 2, 2); }
   }
+  signals(cx,cy,inV);
   drawBuildings(cx, cy, vw, vh);
   // chiome degli alberi (sopra auto e persone)
   for (const t of trees) {
@@ -2375,7 +2436,7 @@ function cover(){
 }
 cover();
 if (TOUCH) $('touch').style.display = 'block';
-window.__sfx = sfx; window.__ac = () => AC ? AC.state + ":" + (MASTER ? "m" : "x") + ":" + Object.keys(LOOPS).join(",") : "none"; window.__G = { G, P, startMission, ops, tileAt, T_WATER, garages, get EDGE() { return EDGE; }, get NODELIST() { return NODELIST; }, get BR() { return bridge; }, get nchunks() { return chunks.size; }, addMoney, endRun, get booths() { return booths; }, get cars() { return cars; }, get peds() { return peds; }, K, stick, startGame, tileP, stars, giveWeapon, writeSave, loadSave, blast, get crates() { return crates; }, get shots() { return shots; }, cam, get W() { return WW; }, get H() { return WH; } };
+window.__sfx = sfx; window.__ac = () => AC ? AC.state + ":" + (MASTER ? "m" : "x") + ":" + Object.keys(LOOPS).join(",") : "none"; window.__G = { G, P, startMission, lightAt, hasLights, approachLimit, cxs, cys, lv, lh, ops, tileAt, T_WATER, garages, get EDGE() { return EDGE; }, get NODELIST() { return NODELIST; }, get BR() { return bridge; }, get nchunks() { return chunks.size; }, addMoney, endRun, get booths() { return booths; }, get cars() { return cars; }, get peds() { return peds; }, K, stick, startGame, tileP, stars, giveWeapon, writeSave, loadSave, blast, get crates() { return crates; }, get shots() { return shots; }, cam, get W() { return WW; }, get H() { return WH; } };
 let allowPortrait = false, fsTried = false;
 function checkRot() {
   const portrait = TOUCH && innerHeight > innerWidth * 1.05, show = portrait && !allowPortrait;

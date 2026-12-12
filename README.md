@@ -1,8 +1,11 @@
-# Hotwire 97 · Android Alpha 03 HD
+# Hotwire 97 · Android Alpha 03.1 HD
 
-Versione 0.3.0-alpha, codice 3, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+Versione 0.3.1-alpha, codice 4, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
 
 ## Gioco
+
+In pausa tocca Visuale per passare da Dinamica a Classica o Ravvicinata. La scelta resta sul dispositivo. In modalità Dinamica la visuale si allarga con la velocità. I semafori regolano il traffico ordinario agli incroci principali.
+
 
 Tocca ENTRA vicino alla sportiva rossa. Trascina il pollice sinistro verso la direzione desiderata. Più lo allontani dal centro, più acceleri. FRENO aiuta nella derapata. Rallenta per uscire. A piedi avvicinati ai telefoni gialli per le missioni. In pausa la mappa mostra la posizione in bianco, le cabine in giallo e i garage in rosa. La destinazione di consegna è evidenziata in giallo.
 
@@ -23,3 +26,7 @@ Con Python, Playwright e Chromium eseguire python tests/check.py. CHROME può in
 Hotwire 97 è distribuito con [GNU GPL versione 3](LICENSE) (SPDX `GPL-3.0-only`). Il software viene fornito senza garanzia nei limiti previsti dalla licenza.
 
 Il codice sorgente, la grafica procedurale e le istruzioni per la compilazione sono inclusi in questo repository. Per ogni APK distribuito, rendere disponibile anche l'archivio dei sorgenti della stessa revisione. Conservare separatamente le chiavi di firma.
+
+## Riferimenti di design
+
+Per i semafori e la visuale regolabile abbiamo preso spunto dalle descrizioni di [Bencepapa/gta](https://github.com/Bencepapa/gta) e [SwapCityClassic](https://github.com/brentshiely/SwapCityClassic). Le implementazioni in Hotwire sono originali.
