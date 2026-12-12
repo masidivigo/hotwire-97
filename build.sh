@@ -12,8 +12,11 @@ fi
 D=$(mktemp -d)
 trap 'rm -rf "$D"' EXIT
 mkdir "$D/classes"
+mkdir "$D/assets"
+cp assets/index.html "$D/assets/"
+cp LICENSE "$D/assets/LICENSE.txt"
 "$BT/aapt2" compile --dir res -o "$D/res.zip"
-"$BT/aapt2" link -I "$API" -A assets --manifest AndroidManifest.xml -o "$D/app.apk" "$D/res.zip"
+"$BT/aapt2" link -I "$API" -A "$D/assets" --manifest AndroidManifest.xml -o "$D/app.apk" "$D/res.zip"
 if [[ -n "${ECJ:-}" ]]; then
  java -jar "$ECJ" -proc:none -1.8 -bootclasspath "$API:$BT/core-lambda-stubs.jar" -d "$D/classes" src/*.java
 else
@@ -22,7 +25,7 @@ fi
 "$BT/d8" --min-api 26 --lib "$API" --output "$D" $(find "$D/classes" -name '*.class')
 (cd "$D" && zip -q app.apk classes.dex)
 "$BT/zipalign" -f 4 "$D/app.apk" "$D/aligned.apk"
-OUT=Hotwire97-Alpha-02.apk
+OUT=Hotwire97-Alpha-03.apk
 "$BT/apksigner" sign --ks "$KEY" --ks-pass env:HW_PASS --out "$OUT" "$D/aligned.apk"
 "$BT/apksigner" verify --verbose "$OUT"
 "$BT/zipalign" -c 4 "$OUT"

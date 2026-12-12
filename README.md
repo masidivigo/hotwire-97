@@ -1,6 +1,6 @@
-# Hotwire 97 · Android Alpha 02
+# Hotwire 97 · Android Alpha 03 HD
 
-Versione 0.2.0-alpha, codice 2, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+Versione 0.3.0-alpha, codice 3, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
 
 ## Gioco
 
@@ -18,4 +18,8 @@ Android Alpha compila e verifica ogni push su main. Per scaricare un APK da Acti
 
 Con Python, Playwright e Chromium eseguire python tests/check.py. CHROME può indicare un eseguibile locale. Il test esegue il gioco in un browser touch simulato. Il wrapper Android richiede ulteriori prove su telefono, soprattutto per pausa, audio e orientamento.
 
-Per tornare al progetto iniziale usare la versione di index.html nel file originale Hotwire97_per_ChatGPT.txt. Nessuna modifica remota è stata eseguita.
+## Licenza
+
+Hotwire 97 è distribuito con [GNU GPL versione 3](LICENSE) (SPDX `GPL-3.0-only`). Il software viene fornito senza garanzia nei limiti previsti dalla licenza.
+
+Il codice sorgente, la grafica procedurale e le istruzioni per la compilazione sono inclusi in questo repository. Per ogni APK distribuito, rendere disponibile anche l'archivio dei sorgenti della stessa revisione. Conservare separatamente le chiavi di firma.

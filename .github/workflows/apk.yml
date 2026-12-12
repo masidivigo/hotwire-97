@@ -21,8 +21,8 @@ jobs:
           fi
       - name: Compila e verifica APK
         env:
-          SIGNING_KEY: ${{ secrets.HOTWIRE_ALPHA_BASE64 }}
-          HW_PASS: ${{ secrets.HOTWIRE_ALPHA_PASSWORD }}
+          SIGNING_KEY: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.HOTWIRE_ALPHA_BASE64 || '' }}
+          HW_PASS: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.HOTWIRE_ALPHA_PASSWORD || '' }}
         run: |
           export KEY="$RUNNER_TEMP/alpha.p12"
           if [[ -n "$SIGNING_KEY" ]]; then
@@ -35,4 +35,4 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         with:
           name: Hotwire97-Android
-          path: Hotwire97-Alpha-02.apk
+          path: Hotwire97-Alpha-03.apk

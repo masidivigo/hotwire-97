@@ -4,7 +4,7 @@ import os
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv("CHROME"))
  for w,h in [(873,393),(640,320),(960,432)]:
-  p=b.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
+  p=b.new_page(viewport=dict(width=w,height=h), device_scale_factor=2.5,is_mobile=True,has_touch=True)
   errors=[]
   p.on('pageerror',lambda e: errors.append(str(e)))
   p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
@@ -14,11 +14,13 @@ with sync_playwright() as pw:
   ev=p.evaluate
   p.wait_for_function("document.querySelector('#goBtn').textContent.includes('TOCCA')")
   def shot(n):
-   if os.getenv('SNAPS'):p.screenshot(path='/tmp/'+n+str(w)+'.png')
+   if os.getenv('SNAPS'):p.screenshot(scale="css",path='/tmp/'+n+str(w)+'.png')
   shot('title')
   p.tap('#goBtn');p.wait_for_timeout(450)
   print(w,errors,ev('[__G.G.state,__G.cars.filter(c=>Math.hypot(c.x-__G.P.x,c.y-__G.P.y)<19).map(c=>c.col)]'),flush=True)
   shot('start')
+  assert ev("document.querySelector('#game').width >= innerWidth*1.9")
+  ev("__G.G.time=240");p.wait_for_timeout(240);shot("night");ev("__G.G.time=0")
   p.tap('#bAct')
   p.wait_for_function('!!__G.P.car')
   assert ev('__G.P.car.col')=='#f43932'

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 package it.masidivigo.hotwire97;
 import android.app.Activity;
 import android.os.Bundle;
