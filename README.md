@@ -1,6 +1,6 @@
-# Hotwire 97 · Android Alpha 04 City
+# Hotwire 97 · Android Alpha 05 Audio
 
-Versione 0.4.0-alpha, codice 5, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+Versione 0.5.0-alpha, codice 6, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
 
 ## Gioco
 
@@ -39,10 +39,16 @@ La torre WAVE 97, vicino all’incrocio di partenza, è un riferimento visivo. N
 
 Eseguire anche `python tests/city.py` per verificare la proiezione agli incroci e `python tests/signals.py` per la logica dei semafori.
 
-## Mac · Alpha 04
+## Mac · Alpha 05
 
 Il pacchetto della sezione Actions, Hotwire 97 Mac, contiene due versioni offline. Estrarre Hotwire97-Mac.zip e spostare Hotwire 97.app in Applicazioni prima di iniziare. App universale per Mac Intel e Apple Silicon, macOS 12 o successivo, firma locale senza notarizzazione Apple. Se il Mac blocca l’avvio, aprire Hotwire97-Mac.html con un browser aggiornato. Ogni versione ha il proprio salvataggio locale. Per la versione browser usare lo stesso file, nello stesso percorso e con lo stesso browser, fuori dalla modalità privata.
 
 Invio avvia o continua, N seleziona Nuova partita, WASD o frecce muovono il personaggio. E sale e scende, spazio aziona il freno a mano in auto, V cambia visuale, P mette in pausa e mostra la mappa, M regola l’audio e F alterna lo schermo intero.
 
 Per creare il file autonomo eseguire `python3 mac/desktop.py`. Per l’app universale eseguire `bash mac/build.sh --smoke` su macOS con Xcode e Python 3. Il test browser si esegue con `python3 tests/mac.py` dopo la generazione del file HTML.
+
+## Alpha 05 · Audio
+
+I 21 campioni in AUDIO_BANK sono incorporati nel gioco e funzionano offline. Gli autori, i collegamenti originali e la licenza CC0 dei campioni sono in [AUDIO.md](AUDIO.md). Il codice del progetto resta sotto GPL-3.0-only. La schermata di pausa permette di regolare separatamente sirene, sottofondo urbano ed effetti. Il livello delle sirene controlla anche il rotore dell'elicottero. Il pulsante audio e il tasto M su Mac silenziano l’intero mix.
+
+Il test `python tests/audio.py` verifica la decodifica, l’uscita audio, la pausa e il controllo del livello delle sirene. Il test di avvio macOS verifica anche la decodifica di tutti i campioni in WebKit.

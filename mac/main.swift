@@ -50,10 +50,16 @@ final class GameDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandle
         game.evaluateJavaScript("Boolean(window.__G && __G.NODELIST.length && document.getElementById('goBtn').textContent.includes('INVIO'))") { result,error in
             if result as? Bool == true {
                 self.game.evaluateJavaScript("document.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})); __G.G.state==='play' && __G.cars.length>0") { ok,err in
-                    if ok as? Bool == true {print("WebKit loaded the city, started the game and populated traffic."); exit(0)}
+                    if ok as? Bool == true {self.checkAudio(); return}
                     print(String(describing:err));exit(4)
                 }
             } else { DispatchQueue.main.asyncAfter(deadline:.now()+0.4){self.checkReady()} }
+        }
+    }
+    func checkAudio(){
+        game.evaluateJavaScript("Object.keys(window.__mix.clips).length") { result,_ in
+            if (result as? Int) == 21 { print("WebKit started gameplay, populated traffic and decoded all 21 audio samples.");exit(0) }
+            DispatchQueue.main.asyncAfter(deadline:.now()+0.4){self.checkAudio()}
         }
     }
     func applicationWillResignActive(_ notification:Notification){game?.evaluateJavaScript("window.hotPause?.()")}
