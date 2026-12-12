@@ -1,0 +1,22 @@
+name: Hotwire 97 Mac
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mac/**', 'assets/index.html', '.github/workflows/mac.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash mac/build.sh --smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hotwire97-macOS
+          path: |
+            Hotwire97-Mac.zip
+            Hotwire97-Mac.html
+            LICENSE

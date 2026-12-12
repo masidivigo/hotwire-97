@@ -5,3 +5,7 @@
 *.keystore
 *.env
 __pycache__/
+
+/Hotwire97-Mac.html
+/Hotwire97-Mac.zip
+/icon.png

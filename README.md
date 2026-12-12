@@ -38,3 +38,11 @@ Ogni edificio ha una base fissa e un tetto che si allarga in prospettiva in funz
 La torre WAVE 97, vicino all’incrocio di partenza, è un riferimento visivo. Nei distretti industriali si distinguono lucernari e comignoli animati. Le ombre cambiano direzione e le finestre si accendono progressivamente al crepuscolo. L’idea di caratterizzare i luoghi attraverso l’architettura è ispirata a [GTA Geelong](https://github.com/BradleyFord/gta-geelong). La geometria, il codice e la grafica di Hotwire sono originali.
 
 Eseguire anche `python tests/city.py` per verificare la proiezione agli incroci e `python tests/signals.py` per la logica dei semafori.
+
+## Mac · Alpha 04
+
+Il pacchetto della sezione Actions, Hotwire 97 Mac, contiene due versioni offline. Estrarre Hotwire97-Mac.zip e spostare Hotwire 97.app in Applicazioni prima di iniziare. App universale per Mac Intel e Apple Silicon, macOS 12 o successivo, firma locale senza notarizzazione Apple. Se il Mac blocca l’avvio, aprire Hotwire97-Mac.html con un browser aggiornato. Ogni versione ha il proprio salvataggio locale. Per la versione browser usare lo stesso file, nello stesso percorso e con lo stesso browser, fuori dalla modalità privata.
+
+Invio avvia o continua, N seleziona Nuova partita, WASD o frecce muovono il personaggio. E sale e scende, spazio aziona il freno a mano in auto, V cambia visuale, P mette in pausa e mostra la mappa, M regola l’audio e F alterna lo schermo intero.
+
+Per creare il file autonomo eseguire `python3 mac/desktop.py`. Per l’app universale eseguire `bash mac/build.sh --smoke` su macOS con Xcode e Python 3. Il test browser si esegue con `python3 tests/mac.py` dopo la generazione del file HTML.
