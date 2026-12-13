@@ -6,7 +6,7 @@ const stories=(()=>{
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function reset(save){
     file={chapter:0,route:null,rep:[0,0,0,0,0],...save?.story};
-    stops=city.stops();
+    stops=city.stops();crews.reset(file,stops);
     $('episode').hidden=true;
     $('radio').hidden=true;
     $('brief').hidden=true;
@@ -36,7 +36,7 @@ const stories=(()=>{
     G.mission={type:'story',route,...dest,who,q,time:seconds,reward:fee,hold:0};
     close();sfx.ring();
   }
-  function open(receipt){
+  function open(receipt,street=false){
     if(G.state!=='play'||interior||G.mission&&G.mission.type!=='story')return;
     releaseControls();writeSave();G.state='story';updateAudio();
     const i=file.chapter,air=file.route==='air',m=G.mission;
@@ -48,10 +48,18 @@ const stories=(()=>{
       air?['MILO / RIALTO','They whistled back. A thousand people, right on cue. I wish he could have heard it.']:
         ['JUNE / SOUTH STRIP','Vale got the tape. I kept the microphone running outside his door. All you can hear is one man clapping.']
     ];
-    $('chapter').textContent='CITY STORIES  /  0'+(i+1)+'   •   '+lines[i][0];
-    $('episodeTitle').textContent=names[i];
+    street=street||!!m?.crew;
+    if(street){
+      const [speaker,title,line]=crews.card(m);
+      $('chapter').textContent='STREET LIFE  /  '+speaker;
+      $('episodeTitle').textContent=title;
+      $('dialogue').textContent=line;
+    }else{
+      $('chapter').textContent='CITY STORIES  /  0'+(i+1)+'   •   '+lines[i][0];
+      $('episodeTitle').textContent=names[i];
+      $('dialogue').textContent=lines[i][1];
+    }
     $('receipt').textContent=typeof receipt==='string'?receipt:'';
-    $('dialogue').textContent=lines[i][1];
     $('respect').replaceChildren();
     boroughs.forEach((b,q)=>{
       const tag=document.createElement('span');tag.style.color=b.accent;
@@ -64,15 +72,24 @@ const stories=(()=>{
     if(m){
       option('RESUME',close);
       option('DROP CALL',()=>{G.mission=null;G.boothCd=5;close()});
-    }else if(i===1){
+    }else if(street)crews.choices(option,close);
+    else if(i===1){
       option('1  /  ON AIR  ·  $1,000',()=>launch('air'));
       option('2  /  SELL  ·  $2,500',()=>launch('sell'));
     }else if(i<3)option(i===0?'MEET MILO  ·  $900':air?'GO LIVE  ·  $2,100':'RETURN THE RECORDER  ·  $1,100',()=>launch(file.route));
+    const toggle=$('switchStory');
+    toggle.hidden=!!m;
+    toggle.textContent='3  /  '+(street?'THE LAST TAPE':'STREET LIFE');
+    toggle.onclick=()=>{
+      if(G.mission||G.state!=='story')return;
+      G.state='play';open(null,!street);
+    };
     pressed=null;$('episode').hidden=false;
   }
   function key(k){
     if(G.state==='story'){
       if(k==='Escape'||k==='KeyC')close();
+      if(k==='Digit3')$('switchStory').click();
       if(['Digit1','Digit2','Enter','NumpadEnter'].includes(k))$('options').children[k==='Digit2'?1:0]?.click();
       return true;
     }
@@ -93,6 +110,13 @@ const stories=(()=>{
       if(m.hold<.35)return;
       c.vx=c.vy=c.lat=0;
     }
+    if(m.crew){
+      crews.finish(m,credit);
+      G.mission=null;G.boothCd=5;
+      addMoney(m.reward,undefined,undefined,true);sfx.door();
+      hud();open(m.who+'  ·  +$'+fmt(m.reward),true);
+      return;
+    }
     const i=file.chapter++,air=m.route==='air';
     file.route=m.route;credit(m.q,2);
     if(i===1)credit(air?3:4,-1);
@@ -105,6 +129,7 @@ const stories=(()=>{
   function label(m){
     const d=distance(P.car||P,m);
     const hint=m.hold?'Meeting '+m.who+'…':d<50?(P.car?'Slow down in the ring':'Walk into the ring'):'Meet '+m.who;
+    if(m.crew)return '<b>STREET LIFE</b> · '+Math.ceil(m.time)+'s<br>'+hint+' · '+boroughs[m.q].name;
     return '<b>STORY 0'+(file.chapter+1)+'</b> · '+Math.ceil(m.time)+'s<br>'+hint+' · '+boroughs[m.q].name;
   }
   function draw(cx,cy){
@@ -118,7 +143,7 @@ const stories=(()=>{
       ctx.beginPath();ctx.arc(x,y,21,-Math.PI/2,Math.PI*2*Math.min(1,m.hold/.35)-Math.PI/2);
       ctx.strokeStyle='#fff9ce';ctx.lineWidth=3.2;ctx.stroke();
     }
-    person({x:m.sx,y:m.sy,a:m.a-Math.PI/2,skin:'#cf936d',hair:'#251827',col:m.who==='MILO'?'#ff965e':m.who==='JUNE'?teal:'#ccccff',anim:0},cx,cy,false);
+    person({x:m.sx,y:m.sy,a:m.a-Math.PI/2,skin:'#cf936d',hair:'#251827',col:m.crew?(m.side?'#ff66b6':'#ffa344'):m.who==='MILO'?'#ff965e':m.who==='JUNE'?teal:'#ccccff',anim:0},cx,cy,false);
     ctx.font='bold 6px monospace';ctx.textAlign='center';
     fr(ctx,m.sx-cx-13,m.sy-cy-18,26,9,'#0a1922');
     ctx.fillStyle=teal;ctx.fillText(m.who,m.sx-cx,m.sy-cy-11);ctx.restore();
@@ -126,7 +151,7 @@ const stories=(()=>{
   function ui(){
     const m=G.mission;
     $('brief').hidden=!!m;
-    $('brief').textContent=file.chapter===3?'STORY  /  END':'STORY  /  0'+(file.chapter+1);
+    $('brief').textContent=file.chapter===3?'STORIES':'STORY  /  0'+(file.chapter+1);
     $('mission').style.pointerEvents=m?.type==='story'?'auto':'none';
     $('radio').hidden=!P.car||G.state!=='play';
     if(P.car)fm.ui();

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.masidivigo.hotwire97" android:versionCode="18" android:versionName="0.16.0-alpha">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.masidivigo.hotwire97" android:versionCode="19" android:versionName="0.17.0-alpha">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <application android:allowBackup="false" android:label="Hotwire 97" android:icon="@drawable/icon" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
   <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|uiMode|density">

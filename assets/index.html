@@ -138,6 +138,7 @@ body.indoors #radio{display:none}
 #respect span{background:#080e1a;padding:4px;font:bold 11px monospace}
 #options{margin:12px 0 4px}
 #episode button{padding:10px;flex:1}
+#episode #switchStory{padding:7px;margin-right:12px;color:#ffda65;border-color:#ffda65}
 #episode #later{border:none;background:none;color:#ccd4e6;padding:8px 0}
 #episode button:hover,#brief:hover{color:white}
 @media(max-width:540px){#brief{top:105px}#radio{width:42vw;bottom:115px;left:42%}}
@@ -194,7 +195,7 @@ body.indoors #radio{display:none}
 <section id="episode" hidden role="dialog" aria-modal="true" aria-labelledby="episodeTitle">
  <div id="reel"><div id="receipt" style="color:#ffdc76;font:bold 13px monospace;margin-bottom:5px"></div><div id="chapter"></div><h2 id="episodeTitle"></h2>
  <p id="dialogue"></p><div id="respect"></div><div id="options"></div>
- <button id="later">BACK TO CITY</button></div>
+ <button id="switchStory"></button> <button id="later">BACK TO CITY</button></div>
 </section>
 <div id="inside" hidden><button id="leave">← STREET</button><span id="guide"></span></div>
 <section id="shop" hidden aria-label="Store">
@@ -207,7 +208,7 @@ body.indoors #radio{display:none}
 <div class="ov" id="title">
   <canvas id="sky" width="480" height="216"></canvas>
   <div id="cover">
-    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.16 · STREET GUIDE</div>
+    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.17 · STREET LIFE</div>
     <h1>HOTWIRE<span>97</span></h1>
     <p>Answer the yellow payphones. Take on jobs.<br>Earn cash. Build your <b>dream garage</b>.</p>
     <div id="contBtn"></div>
@@ -1467,7 +1468,7 @@ const stories=(()=>{
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function reset(save){
     file={chapter:0,route:null,rep:[0,0,0,0,0],...save?.story};
-    stops=city.stops();
+    stops=city.stops();crews.reset(file,stops);
     $('episode').hidden=true;
     $('radio').hidden=true;
     $('brief').hidden=true;
@@ -1497,7 +1498,7 @@ const stories=(()=>{
     G.mission={type:'story',route,...dest,who,q,time:seconds,reward:fee,hold:0};
     close();sfx.ring();
   }
-  function open(receipt){
+  function open(receipt,street=false){
     if(G.state!=='play'||interior||G.mission&&G.mission.type!=='story')return;
     releaseControls();writeSave();G.state='story';updateAudio();
     const i=file.chapter,air=file.route==='air',m=G.mission;
@@ -1509,10 +1510,18 @@ const stories=(()=>{
       air?['MILO / RIALTO','They whistled back. A thousand people, right on cue. I wish he could have heard it.']:
         ['JUNE / SOUTH STRIP','Vale got the tape. I kept the microphone running outside his door. All you can hear is one man clapping.']
     ];
-    $('chapter').textContent='CITY STORIES  /  0'+(i+1)+'   •   '+lines[i][0];
-    $('episodeTitle').textContent=names[i];
+    street=street||!!m?.crew;
+    if(street){
+      const [speaker,title,line]=crews.card(m);
+      $('chapter').textContent='STREET LIFE  /  '+speaker;
+      $('episodeTitle').textContent=title;
+      $('dialogue').textContent=line;
+    }else{
+      $('chapter').textContent='CITY STORIES  /  0'+(i+1)+'   •   '+lines[i][0];
+      $('episodeTitle').textContent=names[i];
+      $('dialogue').textContent=lines[i][1];
+    }
     $('receipt').textContent=typeof receipt==='string'?receipt:'';
-    $('dialogue').textContent=lines[i][1];
     $('respect').replaceChildren();
     boroughs.forEach((b,q)=>{
       const tag=document.createElement('span');tag.style.color=b.accent;
@@ -1525,15 +1534,24 @@ const stories=(()=>{
     if(m){
       option('RESUME',close);
       option('DROP CALL',()=>{G.mission=null;G.boothCd=5;close()});
-    }else if(i===1){
+    }else if(street)crews.choices(option,close);
+    else if(i===1){
       option('1  /  ON AIR  ·  $1,000',()=>launch('air'));
       option('2  /  SELL  ·  $2,500',()=>launch('sell'));
     }else if(i<3)option(i===0?'MEET MILO  ·  $900':air?'GO LIVE  ·  $2,100':'RETURN THE RECORDER  ·  $1,100',()=>launch(file.route));
+    const toggle=$('switchStory');
+    toggle.hidden=!!m;
+    toggle.textContent='3  /  '+(street?'THE LAST TAPE':'STREET LIFE');
+    toggle.onclick=()=>{
+      if(G.mission||G.state!=='story')return;
+      G.state='play';open(null,!street);
+    };
     pressed=null;$('episode').hidden=false;
   }
   function key(k){
     if(G.state==='story'){
       if(k==='Escape'||k==='KeyC')close();
+      if(k==='Digit3')$('switchStory').click();
       if(['Digit1','Digit2','Enter','NumpadEnter'].includes(k))$('options').children[k==='Digit2'?1:0]?.click();
       return true;
     }
@@ -1554,6 +1572,13 @@ const stories=(()=>{
       if(m.hold<.35)return;
       c.vx=c.vy=c.lat=0;
     }
+    if(m.crew){
+      crews.finish(m,credit);
+      G.mission=null;G.boothCd=5;
+      addMoney(m.reward,undefined,undefined,true);sfx.door();
+      hud();open(m.who+'  ·  +$'+fmt(m.reward),true);
+      return;
+    }
     const i=file.chapter++,air=m.route==='air';
     file.route=m.route;credit(m.q,2);
     if(i===1)credit(air?3:4,-1);
@@ -1566,6 +1591,7 @@ const stories=(()=>{
   function label(m){
     const d=distance(P.car||P,m);
     const hint=m.hold?'Meeting '+m.who+'…':d<50?(P.car?'Slow down in the ring':'Walk into the ring'):'Meet '+m.who;
+    if(m.crew)return '<b>STREET LIFE</b> · '+Math.ceil(m.time)+'s<br>'+hint+' · '+boroughs[m.q].name;
     return '<b>STORY 0'+(file.chapter+1)+'</b> · '+Math.ceil(m.time)+'s<br>'+hint+' · '+boroughs[m.q].name;
   }
   function draw(cx,cy){
@@ -1579,7 +1605,7 @@ const stories=(()=>{
       ctx.beginPath();ctx.arc(x,y,21,-Math.PI/2,Math.PI*2*Math.min(1,m.hold/.35)-Math.PI/2);
       ctx.strokeStyle='#fff9ce';ctx.lineWidth=3.2;ctx.stroke();
     }
-    person({x:m.sx,y:m.sy,a:m.a-Math.PI/2,skin:'#cf936d',hair:'#251827',col:m.who==='MILO'?'#ff965e':m.who==='JUNE'?teal:'#ccccff',anim:0},cx,cy,false);
+    person({x:m.sx,y:m.sy,a:m.a-Math.PI/2,skin:'#cf936d',hair:'#251827',col:m.crew?(m.side?'#ff66b6':'#ffa344'):m.who==='MILO'?'#ff965e':m.who==='JUNE'?teal:'#ccccff',anim:0},cx,cy,false);
     ctx.font='bold 6px monospace';ctx.textAlign='center';
     fr(ctx,m.sx-cx-13,m.sy-cy-18,26,9,'#0a1922');
     ctx.fillStyle=teal;ctx.fillText(m.who,m.sx-cx,m.sy-cy-11);ctx.restore();
@@ -1587,7 +1613,7 @@ const stories=(()=>{
   function ui(){
     const m=G.mission;
     $('brief').hidden=!!m;
-    $('brief').textContent=file.chapter===3?'STORY  /  END':'STORY  /  0'+(file.chapter+1);
+    $('brief').textContent=file.chapter===3?'STORIES':'STORY  /  0'+(file.chapter+1);
     $('mission').style.pointerEvents=m?.type==='story'?'auto':'none';
     $('radio').hidden=!P.car||G.state!=='play';
     if(P.car)fm.ui();
@@ -1609,6 +1635,132 @@ const stories=(()=>{
   return {reset,ui,open,close,key,draw,tick,label,shift,get file(){return file}};
 })();
 // END stories.js
+// BEGIN crews.js
+// Side story and curbside encounters. The story record owns persistent choices.
+// Cast members are visual pedestrians and never occupy the traffic simulation.
+const crews=(()=>{
+  const gangs=[
+    {name:'RIVETS',lead:'NELL',q:1,color:'#ffa344',style:2},
+    {name:'NEONS',lead:'KIT',q:2,color:'#ff66b6',style:5}
+  ];
+  let record,stops,scene,wait,previous;
+  function reset(file,curbs){
+    record=file.crews??={step:0,side:null,ending:null};
+    stops=curbs;scene=null;wait=2;previous=-1;
+  }
+  function card(m){
+    const first=gangs[record.side??0],other=gangs[1-(record.side??0)];
+    if(m?.crew)return [m.who+' / '+boroughs[m.q].name,'ON THE CLOCK',
+      'Meet '+m.who+' inside the green ring. Walk in or slow down in a car.'];
+    if(!record.step)return ['NELL & KIT / RIALTO','ONE NIGHT ONLY',
+      'The city gave us one permit for the midnight show. Nell and the Rivets want it in Foundry. Kit and the Neons want South Strip. Who gets the original?'];
+    if(record.step===1)return [first.lead+' / '+first.name,'THE SECOND STAGE',
+      'You brought us the permit. Now '+other.lead+' has the only generator. Invite the '+other.name+' to share the stage, or take our acoustic set to Rialto and keep the gate money.'];
+    return record.ending==='share'?[other.lead+' / '+other.name,'TWO ENCORES',
+      'You got us on the same bill. Both crews sang the last verse. We’ll remember that.']:
+      [first.lead+' / '+first.name,'SOLD OUT','Just us on stage at the Rialto. We split the door. '+other.lead+' left before the first song.'];
+  }
+  function choices(option,close){
+    function start(side,ending,reward){
+      const team=gangs[side],q=ending==='solo'?0:team.q;
+      const origin=q===0?SPAWN:P;
+      const dest=stops.filter(s=>areaAt(s.x,s.y)===q).sort((a,b)=>
+        Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y))[0];
+      if(!dest){toast('No curb available');return}
+      G.mission={type:'story',crew:true,side,ending,reward,q,who:team.lead,...dest,
+        time:60+Math.hypot(P.x-dest.x,P.y-dest.y)/14,hold:0};
+      close();sfx.ring();
+    }
+    if(!record.step)gangs.forEach((g,i)=>option(g.name+' · $750',()=>start(i,null,750)));
+    else if(record.step===1){
+      option('SHARE · $1,200',()=>start(1-record.side,'share',1200));
+      option('SOLO · $1,800',()=>start(record.side,'solo',1800));
+    }
+  }
+  function finish(m,credit){
+    if(!record.step){
+      record.side=m.side;
+      credit(gangs[m.side].q,2);credit(gangs[1-m.side].q,-1);
+    }else{
+      record.ending=m.ending;
+      if(m.ending==='share')gangs.forEach(g=>credit(g.q,2));
+      else{credit(0,2);credit(gangs[1-record.side].q,-1)}
+    }
+    record.step++;
+    scene=null;wait=2;
+  }
+  function tick(dt){
+    if(G.mission||G.state!=='play'){scene=null;wait=3;return}
+    const q=areaAt(P.x,P.y);
+    if(scene){
+      scene.age+=dt;
+      if(scene.age>17||scene.q!==q||Math.hypot(scene.x-P.x,scene.y-P.y)>240){
+        scene=null;wait=5+Math.random()*6;
+      }
+      return;
+    }
+    if((wait-=dt)>0)return;
+    wait=1.5;
+    const nearby=stops.filter(s=>{
+      const d=Math.hypot(s.sx-P.x,s.sy-P.y);
+      if(d<32||d>104||areaAt(s.sx,s.sy)!==q)return false;
+      for(let i=-16;i<=16;i+=4)
+        if(tileP(s.sx+i*Math.cos(s.a),s.sy+i*Math.sin(s.a))!==T_SIDE)return false;
+      return true;
+    });
+    if(!nearby.length)return;
+    const clear=nearby.filter(s=>!cars.some(c=>Math.hypot(c.x-s.sx,c.y-s.sy)<18));
+    if(!clear.length)return;
+    const s=clear[Math.floor(Math.random()*clear.length)];
+    const side=q===1?0:q===2?1:Math.random()<.5?0:1;
+    const kind=(previous+1+Math.floor(Math.random()*(previous<0?4:3)))%4;
+    previous=kind;
+    scene={x:s.sx,y:s.sy,a:s.a,side,q,kind,age:0};
+  }
+  function greeting(side){
+    const g=gangs[side],rep=stories.file.rep[g.q];
+    if(record.ending==='share')return 'Thanks for the encore!';
+    if(record.step&&record.side!==side)return record.ending?'Sold us out.':'Where’s our permit?';
+    if(rep<0)return 'Keep walking.';
+    if(record.step)return 'You kept your word.';
+    if(rep>0)return 'Good to see you!';
+    return side?'Catch our show!':'You new here?';
+  }
+  function draw(cx,cy,inV){
+    if(!scene||G.mission||!inV(scene.x,scene.y,80))return;
+    const {x,y,a,side,kind,age:t}=scene,g=gangs[side];
+    const near=Math.hypot(x-P.x,y-P.y)<48;
+    const rep=stories.file.rep[g.q];
+    const titles=['SAVE THE RIALTO','DANCE OFF','TURF DISPUTE','STREET GIG'];
+    const rival=kind===2&&record.ending!=='share';
+    ctx.save();
+    for(let i=-1;i<=1;i++){
+      const actor=rival&&i===1?gangs[1-side]:g;
+      const swing=Math.sin(t*(side?5:3)+i);
+      let offset=i*10;
+      if(kind===0)offset+=5*Math.sin(t*.8);
+      else if(kind===2)offset-=i*3*Math.sin(t*5);
+      else offset+=swing*2;
+      if(near&&rep!==0)offset+=i*(rep<0?2:-2);
+      const px=x+Math.cos(a)*offset,py=y+Math.sin(a)*offset;
+      person({x:px,y:py,a:near&&rep>=0?Math.atan2(P.y-py,P.x-px):a+(i>0?Math.PI:0)+swing*.35,
+        skin:i?'#b77754':'#f3bf85',hair:'#281e35',col:actor.color,anim:t*7+i,look:actor.style},cx,cy,false);
+      if(kind===0&&i){
+        fr(ctx,px-cx,py-cy-7,1,6,'#edc28e');
+        fr(ctx,px-cx-4,py-cy-10,9,5,'#fff2c7');
+        fr(ctx,px-cx-3,py-cy-9,7,2,g.color);
+      }
+    }
+    const label=near?g.lead+' · '+greeting(side):g.name+' / '+(kind===2&&!rival?'JOINT SHOW':titles[kind]);
+    ctx.font='bold 5px monospace';ctx.textAlign='center';
+    const w=ctx.measureText(label).width+6,px=clamp(x-cx,w/2+2,viewW/cam.z-w/2-2),py=y-cy-17-Math.abs(Math.sin(a))*11;
+    fr(ctx,px-w/2,py,w,9,'#0c1026ed');fr(ctx,px-w/2,py+8,w,1,g.color);
+    ctx.fillStyle=g.color;ctx.fillText(label,px,py+6);
+    ctx.restore();
+  }
+  return {reset,card,choices,finish,tick,draw,greeting,get scene(){return scene}};
+})();
+// END crews.js
 // BEGIN broadcast.js
 // Two original sixteen-bar instrumental loops and local, pre-rendered voice breaks.
 const fm=(()=>{
@@ -4573,7 +4725,7 @@ function update(dt) {
   updatePlayer(dt);
   actP = false;
   if(interior)return;
-  city.tick(dt);patrol.assign();handling.tick(dt);
+  city.tick(dt);crews.tick(dt);patrol.assign();handling.tick(dt);
   for (let i = cars.length - 1; i >= 0; i--) updateCar(cars[i], dt);
   carVsCar();
   for (const p of peds) updatePed(p, dt);
@@ -5240,7 +5392,7 @@ function render(dt=1/60) {
     ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   ctx.save(); ctx.scale(Z, Z);
-  storefronts(cx,cy,inV);stories.draw(cx,cy);
+  storefronts(cx,cy,inV);crews.draw(cx,cy,inV);stories.draw(cx,cy);
   ctx.font = 'bold 8px "Courier New",monospace'; ctx.textAlign = 'center';
   for (const t of texts) { ctx.fillStyle = '#000'; ctx.fillText(t.s, Math.round(t.x - cx) + 1, Math.round(t.y - cy) + 1); ctx.fillStyle = t.col; ctx.fillText(t.s, Math.round(t.x - cx), Math.round(t.y - cy)); }
   ctx.restore();

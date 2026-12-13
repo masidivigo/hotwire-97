@@ -1,8 +1,17 @@
 # Hotwire 97
 
-**Alpha 0.16 · Street Guide** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
+**Alpha 0.17 · Street Life** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## Street Life • One Night Only
+
+With no active job, tap **STORY** then **STREET LIFE** or press **C** then **3**. Switch back to **THE LAST TAPE** the same way. The two stories keep separate progress and share district reputation. An existing save starts with both new calls available in sequence.
+
+1. Choose Nell’s orange Rivets in Foundry or Kit’s pink Neons in South Strip. Deliver the concert permit for $750. The chosen district gains two reputation points and the other loses one.
+2. **SHARE** takes you to the other crew for a joint show ($1,200 and two points in both districts). **SOLO** sends you to Rialto ($1,800, two points in Rialto and another point lost with the rival district).
+
+Walk into the marked ring or slow down inside it. You can resume either call after saving. In free roam, look for a protest, a dance contest, a street gig or a turf dispute on a nearby sidewalk. Approach the group to see how its leader greets you. A joint show replaces disputes after the shared ending. These scenes are ambient, with no collision or combat mechanics.
 
 ## Street Guide
 
@@ -133,9 +142,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.16.0-alpha`, version code 18. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.17.0-alpha`, version code 19. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-16.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-17.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -153,14 +162,14 @@ Use English for game text, code comments, documentation, commits, issues and pul
 
 The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
-Edit the modules in [game](game) (living-city, shifts, stories, broadcast, street-art, patrol, handling or navigation) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
+Edit the modules in [game](game) (living-city, shifts, stories, broadcast, street-art, patrol, handling, navigation or crews) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
 
 Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
 ```bash
 python3 game/sync.py --check
 python3 mac/desktop.py
-for test in navigation handling art stories shifts living check commerce street city signals district quarters audio mac; do
+for test in crews navigation handling art stories shifts living check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```
