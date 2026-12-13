@@ -1,8 +1,16 @@
 # Hotwire 97
 
-**Alpha 0.10 · Motor Kings** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
+**Alpha 0.11 · Living City** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## Living City
+
+Stand outside Rialto and watch the surrounding streets. Customers hail taxis, board and get out at another curb. Shoppers visit open businesses. Ambulances respond to casualties and fire crews put out vehicle fires. Watch for cones at temporary roadworks, impatient drivers and occasional arguments after collisions.
+
+The clock starts at 08:00 on a new game. One day takes six minutes of outdoor play. Traffic peaks at 07:00–10:00 and 16:00–19:00 and thins out overnight. Cars change course around work sites when the lane allows it. Congestion or player intervention can interrupt a response.
+
+The game simulates these short events near the player. They pause indoors and reset when loading a save. Alpha 0.10 saves keep the same format.
 
 ## Buying and owning cars
 
@@ -69,9 +77,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.10.0-alpha`, version code 12. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.11.0-alpha`, version code 13. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-10.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-11.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -89,11 +97,14 @@ Use English for game text, code comments, documentation, commits, issues and pul
 
 The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
+Edit [game/living-city.js](game/living-city.js) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
+
 Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
 ```bash
+python3 game/sync.py --check
 python3 mac/desktop.py
-for test in check commerce street city signals district quarters audio mac; do
+for test in living check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```
