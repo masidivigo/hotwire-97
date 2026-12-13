@@ -1,6 +1,10 @@
-# Hotwire 97 · Android Alpha 06 Rialto
+# Hotwire 97 · Android Alpha 07 Rialto
 
-Versione 0.6.0-alpha, codice 7, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 4 pixel per unità di gioco, le texture urbane sono a doppia risoluzione e i veicoli sono disegnati a risoluzione quadrupla. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+Versione 0.7.0-alpha, codice 8, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 6 pixel per unità di gioco, le texture urbane sono a risoluzione doppia o tripla e i veicoli sono disegnati a risoluzione 8×. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+
+## Alpha 07 · Rialto 97
+
+Visuale ravvicinata a 1,76×, nuovi raccordi stradali tangenti ai marciapiedi, segnaletica arretrata, tracce di pneumatici e asfalto granulare. Chiome procedurali, pedoni con falcata articolata, carrozzerie e luci ridisegnate. A Rialto cerca il campo da basket a nord di Wave 97. La densità del canvas dipende dallo schermo, con un budget indicativo di 2,85 milioni di pixel.
 
 ## Alpha 06 · Rialto
 
@@ -43,7 +47,7 @@ La torre WAVE 97, vicino all’incrocio di partenza, è un riferimento visivo. N
 
 Eseguire anche `python tests/city.py` per verificare la proiezione agli incroci e `python tests/signals.py` per la logica dei semafori.
 
-## Mac · Alpha 06
+## Mac · Alpha 07
 
 Il pacchetto della sezione Actions, Hotwire 97 Mac, contiene due versioni offline. Estrarre Hotwire97-Mac.zip e spostare Hotwire 97.app in Applicazioni prima di iniziare. App universale per Mac Intel e Apple Silicon, macOS 12 o successivo, firma locale senza notarizzazione Apple. Se il Mac blocca l’avvio, aprire Hotwire97-Mac.html con un browser aggiornato. Ogni versione ha il proprio salvataggio locale. Per la versione browser usare lo stesso file, nello stesso percorso e con lo stesso browser, fuori dalla modalità privata.
 

@@ -14,8 +14,8 @@ cat >"$base/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>it.masidivigo.hotwire97.mac</string>
 <key>CFBundleExecutable</key><string>Hotwire97</string>
 <key>CFBundleIconFile</key><string>Game.icns</string>
-<key>CFBundleShortVersionString</key><string>0.6.0</string>
-<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleShortVersionString</key><string>0.7.0</string>
+<key>CFBundleVersion</key><string>8</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>12.0</string>

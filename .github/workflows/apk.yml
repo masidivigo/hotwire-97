@@ -35,4 +35,4 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         with:
           name: Hotwire97-Android
-          path: Hotwire97-Alpha-06.apk
+          path: Hotwire97-Alpha-07.apk

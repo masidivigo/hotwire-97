@@ -45,7 +45,7 @@ addEventListener('keydown',e=>{
 });
 """)
 replace('TOCCA PER INIZIARE','INVIO  ·  INIZIA PARTITA')
-replace('ALPHA 06 · RIALTO','MAC  /  ALPHA 06')
+replace('ALPHA 07 · RIALTO 97','MAC  /  ALPHA 07')
 replace('Tocca la mappa per riprendere','P o Invio per riprendere')
 replace('Tocca per continuare a giocare.','Premi Invio per continuare.')
 replace('Tocca per ricominciare','Premi Invio per ricominciare')
