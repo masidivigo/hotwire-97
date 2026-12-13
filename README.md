@@ -1,6 +1,10 @@
-# Hotwire 97 · Android Alpha 07 Rialto
+# Hotwire 97 · Android Alpha 08 City Lights
 
-Versione 0.7.0-alpha, codice 8, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 6 pixel per unità di gioco, le texture urbane sono a risoluzione doppia o tripla e i veicoli sono disegnati a risoluzione 8×. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+Versione 0.8.0-alpha, codice 9, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 6 pixel per unità di gioco, le texture urbane sono a risoluzione doppia o tripla e i veicoli sono disegnati a risoluzione 8×. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+
+## Alpha 08 · City Lights
+
+La mappa in pausa indica cinque zone. Rialto ospita il cinema, il parco e il campo da basket. Foundry ha capannoni numerati, South Strip insegne e piscine sui tetti, Palm Heights tegole in cotto e West End lucernari e coperture metalliche. I quartieri riusano la geometria e il salvataggio precedenti. Il nome appare per tre secondi quando si entra in una zona fuori missione. Le attività di strada di Rialto usano i pedoni del gioco e si interrompono quando si spaventano.
 
 ## Alpha 07 · Rialto 97
 
@@ -47,7 +51,7 @@ La torre WAVE 97, vicino all’incrocio di partenza, è un riferimento visivo. N
 
 Eseguire anche `python tests/city.py` per verificare la proiezione agli incroci e `python tests/signals.py` per la logica dei semafori.
 
-## Mac · Alpha 07
+## Mac · Alpha 08
 
 Il pacchetto della sezione Actions, Hotwire 97 Mac, contiene due versioni offline. Estrarre Hotwire97-Mac.zip e spostare Hotwire 97.app in Applicazioni prima di iniziare. App universale per Mac Intel e Apple Silicon, macOS 12 o successivo, firma locale senza notarizzazione Apple. Se il Mac blocca l’avvio, aprire Hotwire97-Mac.html con un browser aggiornato. Ogni versione ha il proprio salvataggio locale. Per la versione browser usare lo stesso file, nello stesso percorso e con lo stesso browser, fuori dalla modalità privata.
 

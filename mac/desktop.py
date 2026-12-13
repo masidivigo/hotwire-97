@@ -45,7 +45,7 @@ addEventListener('keydown',e=>{
 });
 """)
 replace('TOCCA PER INIZIARE','INVIO  ·  INIZIA PARTITA')
-replace('ALPHA 07 · RIALTO 97','MAC  /  ALPHA 07')
+replace('ALPHA 08 · CITY LIGHTS','MAC  /  ALPHA 08')
 replace('Tocca la mappa per riprendere','P o Invio per riprendere')
 replace('Tocca per continuare a giocare.','Premi Invio per continuare.')
 replace('Tocca per ricominciare','Premi Invio per ricominciare')
