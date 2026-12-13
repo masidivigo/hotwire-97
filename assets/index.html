@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>HOTWIRE 97</title>
-<meta name="description" content="Hotwire 97 is an offline top-down arcade game set in a fictional city in 1997. Take jobs, drive across five districts and earn $30,000.">
+<meta name="description" content="Hotwire 97 is an offline top-down arcade game set in a fictional city in 1997. Take jobs, drive across five districts and build a car collection.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -100,6 +100,28 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #mixPanel input{display:block;width:100%;margin:3px 0 7px;accent-color:#ffd23f;height:24px;touch-action:pan-x}
 @media(min-aspect-ratio:3/2){#pause{padding-left:34vw}}
 @media(max-aspect-ratio:3/2){#mixPanel{position:static;transform:none;width:min(90vw,540px);margin-top:7px;display:flex;gap:12px;padding:7px}#mixPanel label{flex:1;min-width:0}#bigmap{max-height:42vh;width:42vh}}
+#inside,#shop{position:absolute;inset:0;font:700 14px Arial,sans-serif;color:#fff4da}
+#inside{z-index:3;pointer-events:none;text-align:center;padding-top:10px}
+#inside button,#shop button{cursor:pointer;color:inherit;font:inherit;border:1px solid #ffffff3d;background:#171e30;border-radius:5px;padding:10px;pointer-events:auto}
+#inside button{position:absolute;top:8px;left:8px}
+#guide{background:#121621df;padding:7px 10px;display:inline-block;font-size:clamp(10px,2.4vh,15px)}
+#shop:not([hidden]){z-index:4;display:grid;place-items:center;background:#050718bb;touch-action:pan-y}
+#catalog{color:#fdf0dc;background:#101526;border:1px solid #4f566b;border-top:4px solid var(--ink);box-shadow:0 12px 55px #000b;border-radius:8px;width:min(92vw,680px);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+#catalog header,#catalog footer{display:flex;align-items:center;gap:12px;padding:clamp(6px,2vh,16px) 14px}
+#catalog h2{color:var(--ink);font:italic 1000 clamp(16px,5vh,30px) Arial;margin:1px 0 0;text-shadow:none}
+#catalog small{letter-spacing:1.5px;font:700 10px monospace;color:#c5c6cf}
+#wallet{margin-left:auto;font:900 clamp(14px,4vh,23px) monospace;color:#ffdd73}
+#shelf{overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px 12px;touch-action:pan-y}
+#shelf button{padding:9px 10px;text-align:left;min-height:54px;touch-action:pan-y}
+#shelf button[aria-pressed=true]{border-color:var(--ink);background:#2c3548;box-shadow:inset 3px 0 var(--ink)}
+#shelf b{color:var(--ink);float:right;font-size:12px}#shelf span{display:block;color:#bbc4d7;font-weight:400;font-size:12px;margin-top:3px}
+#catalog footer{justify-content:space-between;font-size:13px}
+#purchase{color:#101624!important;background:var(--ink)!important;min-width:110px}
+#purchase:disabled{opacity:.52}
+body.indoors #hud,body.indoors #bFire,body.indoors #bBrk{display:none!important}
+@media(max-width:570px){#shelf{grid-template-columns:1fr}#catalog header{gap:5px;padding:7px}#guide{max-width:48%}}
+#shelf canvas{width:44px;height:30px;float:left;margin:3px 8px 0 0}
+@media(max-width:750px){#shelf canvas{display:none}}
 </style>
 </head>
 <body>
@@ -107,7 +129,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <div id="hud">
   <div class="tl">
     <div id="money">$0</div>
-    <div id="goal">GOAL $30,000</div><div id="lives"></div><div id="wpn"></div>
+    <div id="goal">GARAGE 0 / 6</div><div id="lives"></div><div id="wpn"></div>
     <div class="lbl">HEALTH</div><div class="bar"><i id="hp"></i></div>
     <div class="lbl" id="clbl" style="display:none">VEHICLE</div><div class="bar car" id="cbar" style="display:none"><i id="chp"></i></div>
   </div>
@@ -127,12 +149,20 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
   <div class="tb" id="bAct">ENTER<br>EXIT</div>
   <div class="tb" id="bFire">FIRE</div>
 </div>
+<div id="inside" hidden><button id="leave">← STREET</button><span id="guide"></span></div>
+<section id="shop" hidden aria-label="Store">
+ <div id="catalog">
+  <header><div><small id="clerk"></small><h2 id="brand"></h2></div><strong id="wallet"></strong><button id="closeStore">CLOSE</button></header>
+  <div id="shelf"></div>
+  <footer><span id="quote" role="status"></span><button id="purchase">BUY</button></footer>
+ </div>
+</section>
 <div class="ov" id="title">
   <canvas id="sky" width="480" height="216"></canvas>
   <div id="cover">
-    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.9 · STREET LIFE</div>
+    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.10 · MOTOR KINGS</div>
     <h1>HOTWIRE<span>97</span></h1>
-    <p>Answer the yellow payphones. Take on jobs.<br>Three lives. One goal. <b>$30,000</b>.</p>
+    <p>Answer the yellow payphones. Take on jobs.<br>Earn cash. Build your <b>dream garage</b>.</p>
     <div id="contBtn"></div>
     <div class="go" id="goBtn">TAP TO START</div>
     <div id="rec"></div>
@@ -171,7 +201,7 @@ const cxs = AXX.pos.map((p, i) => (p + AXX.wid[i] / 2) * TILE), cys = AXY.pos.ma
 const lv = AXX.wid.map(w => w * 4), lh = AXY.wid.map(w => w * 4);
 const T_ROAD = 0, T_SIDE = 1, T_BLDG = 2, T_PARK = 3;
 const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
-const GOAL = 30000;
+
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -911,6 +941,7 @@ function genWorld() {
     let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 2; dx++) if (tileAt(tx + dx, ty + dy) !== T_WATER) { ok = false; break; }
     if (ok && boats < 30) { boats++; const bx = tx * 16 + 2, by = ty * 16 + 4, v = mrng() < .5; addOp(tx, ty, 2, 2, () => boat(bx, by, v), true); }
   }
+  locateStores();
   finishAreas();
   buildMap();
 }
@@ -1312,6 +1343,7 @@ const sfx={
   crash:(x,y)=>varied('crash',['metal','glass'],x,y,.68,420,.17,.13),
   door:()=>sample('door',undefined,undefined,.62,100,.96+Math.random()*.09),
   hit:(x,y)=>sample('metal',x,y,.22,170,1.49),
+  flare:(x,y)=>sample('tail',x,y,.11,140,1.35),
   cash:()=>cue(730,1080),ring:()=>cue(610,825),fail:()=>cue(280,186),pick:()=>cue(450,670)
 };
 function nearest(test){
@@ -1345,7 +1377,7 @@ function bed(id,key,volume,rate=1,pan=0,hz=9500){
 }
 function updateAudio(){
   if(!AC||!MASTER)return;
-  if(!ok()||G.state!=='play'){
+  if(!ok()||G.state!=='play'||interior){
     for(const id in LOOPS){const l=LOOPS[id];l.g.gain.setTargetAtTime(0,AC.currentTime,.018);l.src.stop(AC.currentTime+.12);delete LOOPS[id];}
     return;
   }
@@ -1377,6 +1409,7 @@ const AUDIO_BANK={"patrol":[9.6,"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAA
 const K = {}; let actP = false; const stick = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
 let INP = { mx: 0, my: 0, brake: false };
 addEventListener('keydown', e => {
+  if(interior&&G.state==='play'&&shopKey(e.code)){e.preventDefault();return}
   if (e.repeat) { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return; }
   if(e.code==='Space'||e.code==='KeyX')queuePunch();
   K[e.code] = true;
@@ -1447,6 +1480,7 @@ window.hotPause=()=>{
   if(AC && AC.state==='running')AC.suspend().catch(()=>{});
 };
 window.hotBack=()=>{
+  if(G.state==='play'&&exitMenu())return true;
   if(G.state==='play'){setPause(true);return true;}
   return false;
 };
@@ -1460,6 +1494,261 @@ function readInput() {
   const sm = Math.hypot(stick.x, stick.y), st = sm > 0.14;
   if (st) { mx = stick.x; my = stick.y; }
   INP = { mx, my, brake: !!(K.Space || K.brk), st, mag: Math.min(1, sm) };
+}
+
+// The three storefronts use existing Rialto footprints. All prices are game dollars.
+const stores=[
+  {id:342,name:'MOTOR KINGS',color:'#ffc24c',host:'DANNY',from:8,to:20},
+  {id:345,name:'BLACK MARKET',color:'#ff829e',host:'ROXY',from:16,to:4},
+  {id:341,name:'IRON GARAGE',color:'#57e2cf',host:'JULES',from:0,to:24}
+];
+const models=[
+  ['Viper GT',8000,'sports','#fb4537',189,205,145],
+  ['Desert Wolf',12000,'pickup','#e48e38',146,171,310],
+  ['Midnight RS',18000,'racer','#7751ec',214,216,190],
+  ['Iron Buffalo',25000,'van','#208c84',141,156,650],
+  ['Titan X',50000,'van','#474f64',132,167,2400],
+  ['Phantom 97',100000,'racer','#d4e5e9',238,245,960]
+];
+const goods=[
+  ['Pistol',350,'pistol',24],['SMG',900,'smg',60],['Flamethrower',1800,'flame',50],
+  ['Bazooka',2600,'rocket',4],['Medkit',150,'med',1],['Free pass',1250,'card',1]
+];
+let interior=null,selected=0,offers=[],fleet=[],bank=0,earnings=0,lease=false,rent=0;
+function resetEconomy(v){
+  fleet=models.map((_,i)=>v?.fleet?.[i]===true);
+  bank=Math.max(0,Number(v?.bank)||0);
+  earnings=Math.max(0,Number(v?.earnings??v?.money)||0);
+  lease=!!v?.lease;rent=clamp(Number(v?.rent)||0,0,120);
+}
+function locateStores(){
+  for(const s of stores){
+    const b=bld.find(b=>b.id===s.id);
+    s.x=b.x+b.w/2;s.y=b.y+b.h+10;
+  }
+}
+function nearStore(){
+  return !P.car&&stores.find(s=>Math.hypot(s.x-P.x,s.y-P.y)<15);
+}
+function shopHours(s){
+  const hour=(8+Math.floor(G.time/15))%24;
+  return s.from<s.to?hour>=s.from&&hour<s.to:hour>=s.from||hour<s.to;
+}
+function enterStore(s){
+  releaseControls();resetSwing();writeSave();sfx.door();
+  interior={s,x:120,y:106,a:-Math.PI/2,anim:0,t:0};
+  document.body.classList.add('indoors');$('inside').hidden=false;
+  $('toast').classList.remove('on');toastT=0;
+  updateAudio();
+}
+function leaveStore(){
+  closeCatalog();interior=null;
+  document.body.classList.remove('indoors');$('inside').hidden=true;
+  sfx.door();hudT=0;writeSave();
+}
+function closeCatalog(){
+  $('shop').hidden=true;offers=[];releaseControls();
+}
+function exitMenu(){
+  if(!interior)return false;
+  if(!$('shop').hidden){closeCatalog();$('inside').hidden=false}else leaveStore();
+  return true;
+}
+function shopKey(k){
+  if(!interior)return false;
+  if(k==='Escape'){exitMenu();return true}
+  if($('shop').hidden)return false;
+  if(k==='Enter'||k==='NumpadEnter'||k==='Space')$('purchase').click();
+  const columns=innerWidth<=570?1:2;
+  const by={ArrowLeft:-1,ArrowRight:1,ArrowDown:columns,ArrowUp:-columns}[k];
+  if(by)selectOffer(clamp(selected+by,0,offers.length-1),true);
+  return true;
+}
+function tickInterior(dt){
+  const r=interior;r.t+=dt;
+  if(!$('shop').hidden)return;
+  readInput();
+  if(INP.mx||INP.my)r.walk=false;
+  if(r.walk){
+    const dx=120-r.x,dy=56-r.y,m=Math.hypot(dx,dy);
+    if(m<3)r.walk=false;
+    else {INP.mx=dx/m;INP.my=dy/m}
+  }
+  const d=Math.hypot(INP.mx,INP.my);
+  if(d>.06){
+    const step=dt*68/Math.max(1,d);
+    r.a=Math.atan2(INP.my,INP.mx);r.anim+=dt*14;
+    r.x=clamp(r.x+INP.mx*step,84,156);
+    r.y=clamp(r.y+INP.my*step,49,111);
+  }
+  const atDesk=r.y<65&&Math.abs(r.x-120)<34,atExit=r.y>97&&Math.abs(r.x-120)<24;
+  $('bAct').textContent=atDesk?'SHOP':atExit?'EXIT':'DESK';
+  $('guide').textContent=atDesk?(TOUCH?'Tap SHOP':'Press E to shop'):(TOUCH?'Walk up to the counter':'Walk to the counter · E to shop');
+  if(actP){
+    actP=false;
+    if(atDesk)openCatalog();
+    else if(atExit)leaveStore();
+    else r.walk=true;
+  }
+}
+function dispatchCar(i){
+  const s=interior.s;
+  let site;
+  for(const off of [21,-21,0,-37,37]){
+    const x=s.x+off,y=s.y;
+    if([-9,0,9].some(dx=>[-5,5].some(dy=>solidT(tileP(x+dx,y+dy)))))continue;
+    if(cars.some(c=>c.model!==i&&Math.hypot(c.x-x,c.y-y)<20))continue;
+    site={x,y};break;
+  }
+  if(!site)return 'The curb is busy. Try again later.';
+  cars=cars.filter(c=>c.model!==i);
+  const [name,,body,col,maxV,acc,hp]=models[i];
+  const c=mkCar(site.x,site.y,0,'civ','player');
+  Object.assign(c,{model:i,body,col,maxV,acc,hp,maxHp:hp,vmul:1,taxi:false,turn:i===4?2.45:3.28});
+  P.car=c;P.x=c.x;P.y=c.y;P.a=0;fleet[i]=true;
+  return '';
+}
+function listOffers(s){
+  if(s===stores[0])return models.map(([name,price,,,speed,,hp],i)=>({
+    name,price,model:i,detail:'Speed '+speed+'  ·  Durability '+fmt(hp),block:fleet[i]?'Owned · Collect at Iron Garage':'',
+    tag:fleet[i]?'OWNED':'',run:()=>dispatchCar(i),drive:true
+  }));
+  if(s===stores[1])return goods.map(([name,price,k,n])=>{
+    const cap=WPN[k]?.max,qty=Math.min(n,cap-(P.ammo[k]||0));
+    const full=k==='med'?P.hp>=100:k==='card'?P.card:qty<=0;
+    return {name,price,detail:cap?'+'+qty+'  ·  In stock '+(P.ammo[k]||0)+' / '+cap:k==='med'?'Restore health':'Keep one life on arrest',
+      block:full?'Already full':'',run:()=>{if(k==='med')P.hp=100;else if(k==='card')P.card=1;else giveWeapon(k,qty)}};
+  });
+  const a=[];
+  models.forEach(([name],i)=>{if(fleet[i])a.push({name,model:i,detail:'Retrieve in full condition',price:0,tag:'OWNED',action:'DRIVE',drive:true,run:()=>dispatchCar(i)})});
+  const deposit=Math.min(G.money,1000),withdraw=Math.min(bank,1000);
+  a.push({name:'Deposit',tag:'BANK',detail:'Store $'+fmt(deposit)+' safely',price:deposit,action:'DEPOSIT',block:!deposit?'No cash to deposit':'',run:()=>{bank+=deposit}},
+    {name:'Withdraw',tag:'BANK',detail:'Savings $'+fmt(bank),price:0,action:'WITHDRAW',block:!withdraw?'No savings yet':'',run:()=>{bank-=withdraw;G.money+=withdraw}},
+    {name:'Garage share',detail:'Earn $500 every 120s of city play',price:5000,block:lease?'Share owned · Income goes to savings':'',tag:lease?'OWNED':'',run:()=>{lease=true}});
+  return a;
+}
+function openCatalog(){
+  releaseControls();$('inside').hidden=true;$('shop').hidden=false;
+  const s=interior.s;
+  $('catalog').style.setProperty('--ink',s.color);$('brand').textContent=s.name;
+  $('clerk').textContent=shopHours(s)?s.host+'  /  RIALTO':'AFTER HOURS  /  SELF-SERVICE';
+  refreshCatalog(0);
+}
+function refreshCatalog(index){
+  offers=listOffers(interior.s);
+  $('wallet').textContent='$'+fmt(G.money);
+  $('shelf').replaceChildren();
+  offers.forEach((v,i)=>{
+    const el=document.createElement('button');
+    el.innerHTML='<b>'+(v.tag||'$'+fmt(v.price))+'</b>'+v.name+'<span>'+v.detail+'</span>';
+    if(v.model!=null){
+      const car=models[v.model],preview=document.createElement('canvas');
+      preview.width=112;preview.height=72;
+      const pen=preview.getContext('2d');pen.translate(56,36);pen.rotate(-.16);
+      pen.drawImage(carSprite(car[3],car[2]),-48,-26,96,52);
+      el.prepend(preview);
+    }
+    el.onclick=()=>selectOffer(i,false);$('shelf').appendChild(el);
+  });
+  selectOffer(index,false);
+}
+function selectOffer(index,scroll){
+  selected=index;
+  const a=offers[index];
+  [...$('shelf').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+  if(scroll)$('shelf').children[index].scrollIntoView({block:'nearest'});
+  $('purchase').disabled=!!a.block||G.money<a.price;
+  $('purchase').textContent=a.action||'BUY';
+  $('quote').textContent=a.block||(G.money<a.price?'Need $'+fmt(a.price-G.money)+' more':a.name+(a.price?'  ·  $'+fmt(a.price):''));
+}
+function transact(){
+  if(!interior||$('shop').hidden||G.state!=='play')return;
+  const a=listOffers(interior.s)[selected];
+  if(!a||a.block||a.price>G.money)return;
+  const error=a.run();
+  if(error){$('quote').textContent=error;return}
+  G.money-=a.price;sfx.cash();
+  if(a.drive){leaveStore();toast(a.name+'  ·  Ready to drive');return}
+  writeSave();refreshCatalog(selected);$('quote').textContent=a.name+'  ·  Done';
+}
+$('purchase').onclick=transact;
+$('closeStore').onclick=()=>{closeCatalog();$('inside').hidden=false};
+$('leave').onclick=leaveStore;
+function storefronts(cx,cy,inV){
+  const nearby=nearStore();
+  for(const s of stores){
+    if(!inV(s.x,s.y,60))continue;
+    ctx.save();ctx.translate(s.x-cx,s.y-cy);
+    const hot=nearby===s,c=s.color;
+    halo(0,-5,22,c,.34);
+    fr(ctx,-7,-12,14,13,'#172235');fr(ctx,-6,-10,12,10,c);fr(ctx,-5,-9,10,8,'#2c3546');
+    for(let i=0;i<3;i++)fr(ctx,-4,-7+2*i,8,.55,c);
+    ctx.font='900 6px sans-serif';ctx.textAlign='center';
+    const name=hot?(TOUCH?'TAP ENTER':'E  /  ENTER'):s.name,w=ctx.measureText(name).width+8;
+    fr(ctx,-w/2,-22,w,11,'#081225ee');fr(ctx,-w/2,-22,w,.95,c);
+    ctx.fillStyle=hot?'#fff':c;ctx.fillText(name,0,-14.5);
+    ctx.restore();
+  }
+}
+function drawInterior(){
+  const p=interior,s=p.s,c=s.color,dealer=s===stores[0],gear=s===stores[1],scale=Math.min(viewW/240,viewH/132);
+  const rect=(x,y,w,h,a)=>fr(ctx,x,y,w,h,a);
+  ctx.save();rect(0,0,viewW,viewH,'#080e1a');
+  ctx.translate(viewW/2,viewH/2);ctx.scale(scale,scale);ctx.translate(-120,-66);
+  const label=(x,y,text,size,color)=>{
+    ctx.textAlign='center';ctx.font='italic 900 '+size+'px sans-serif';ctx.fillStyle=color;ctx.fillText(text,x,y);
+  };
+  rect(13,10,214,112,'#28303f');rect(16,12,208,106,'#141b2d');
+  for(let i=0;i<20;i++)for(let j=0;j<9;j++){
+    const alt=(i+j)%2;
+    rect(20+10*i,26+j*10,9.7,9.7,dealer?(alt?'#636d79':'#828790'):gear?(alt?'#493949':'#403649'):(alt?'#38444b':'#414f53'));
+  }
+  for(const x of [20,167]){
+    rect(x,16,53,9,'#171c29');
+    for(let k=2;k<51;k+=4)rect(x+k,17,2,7,'#3b4056');
+    rect(x,24,53,1.3,c);halo(x+26,26,34,c,.22);
+  }
+  label(120,23,s.name,8,c);
+  for(const x of [27,162]){
+    if(gear){
+      for(let y=34;y<100;y+=23){
+        rect(x+2,y+2,49,15,'#20192975');rect(x,y,49,14,'#171d26');
+        for(let i=0;i<7;i++){
+          const tint=['#c46848','#975161','#77a18c','#b6975c'][(i+y+x)%4];
+          rect(x+1+i*7,y+1,5.6,10,tint);rect(x+2+i*7,y+4,3.8,2,'#efe3c6');
+        }
+        rect(x,y+12,49,1.2,c);
+      }
+    }else{
+      for(let i=0;i<2;i++){
+        const y=31+42*i;
+        rect(x+1,y+2,50,35,'#14192777');rect(x,y,50,35,dealer?'#29354a':'#25343b');
+        for(let n=0;n<45;n+=6){rect(x+n+2,y+1,3,1,c);rect(x+n+2,y+33,3,1,c)}
+        const idx=(x<100?0:2)+i,model=dealer?models[idx]:models.filter((m,j)=>fleet[j])[idx];
+        if(model){
+          const sp=carSprite(model[3],model[2]);
+          ctx.save();ctx.translate(x+25,y+16);ctx.rotate(x<100?-.22:.22);
+          ctx.drawImage(sp,-17,-10,34,20);ctx.restore();
+          label(x+25,y+31,model[0].toUpperCase(),3.5,'#fff6dc');
+        }else label(x+25,y+20,'BAY 0'+(idx+1),6,'#7d9396');
+      }
+    }
+  }
+  if(shopHours(s)){
+    person({x:120+Math.sin(p.t)*3,y:32,a:1.57,anim:0,skin:'#db9966',hair:'#332533',col:c},0,0,false);
+    label(120,28,s.host,3.4,'#fff6dc');
+  }else label(120,32,'NIGHT KIOSK',4,'#ffe5bd');
+  rect(89,39,65,10,'#10172288');rect(87,37,66,9,'#19202d');rect(87,37,66,2,c);
+  for(let x of [93,138]){rect(x,39,8,5,'#647384');rect(x+1,39,6,3,'#9bffb4')}
+  rect(109,44,22,2,c);halo(120,52,22,c,.35);label(120,54,'SHOP',4.4,'#fffae7');
+  for(let i=0;i<3;i++){
+    const x=89+62*(i%2),y=69+i*11+Math.sin(p.t+i)*6;
+    person({x,y,a:x<120?Math.PI:0,anim:p.t*3+i,skin:'#dcb080',hair:'#452931',col:['#daf0c6','#a28eee','#cb7144'][i]},0,0,false);
+  }
+  rect(104,104,32,12,'#151c2d');label(120,114,'EXIT',5,c);
+  person(p,0,0,true);
+  rect(13,10,214,112,'rgba(9,14,25,'+Math.max(0,1-p.t*4)+')');
+  ctx.restore();
 }
 
 /* State */
@@ -1642,9 +1931,9 @@ function toast(s, ms) { const t = $('toast'); t.textContent = s; t.classList.add
 function addMoney(n, x, y, raw) {
   if (n > 0 && !raw) n *= G.mult;
   G.money = Math.max(0, G.money + n);
+  earnings+=Math.max(0,n);
   if (n > 0) { sfx.cash(); popText(x === undefined ? P.x : x, (y === undefined ? P.y : y) - 8, '+$' + fmt(n)); }
-  while (G.money >= G.nextLife) { G.nextLife += 2500; if (G.lives < 5) { G.lives++; toast('EXTRA LIFE!', 2000); } }
-  if (G.money >= GOAL && !G.won) { G.won = true; G.state = 'won'; $('mh').textContent = 'JOB DONE'; $('mh').style.color = '#ffd23f'; $('mp').innerHTML = 'You earned $' + fmt(GOAL) + '.<br>Tap to keep playing.'; $('msg').style.display = 'flex'; saveBest(); }
+  while (earnings >= G.nextLife) { G.nextLife += 2500; if (G.lives < 5) { G.lives++; toast('EXTRA LIFE!', 2000); } }
 }
 const fmt = n => String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function saveBest() { try { const b = +localStorage.getItem('asfalto97best') || 0; if (G.money > b) localStorage.setItem('asfalto97best', G.money); } catch (e) {} }
@@ -1986,6 +2275,7 @@ function tryEnter() {
   if (c.drv === 'ai') { eject(c); if (c.kind === 'police') { crime(2, c.x, c.y); toast('POLICE CAR!'); } else { crime(.7, c.x, c.y); addMoney((CLASS[c.body] || {}).val || 100, c.x, c.y); toast(c.body === 'racer' ? 'RACE CAR STOLEN' : c.body === 'sports' ? 'SPORTS CAR STOLEN' : 'CAR STOLEN'); } }
   else toast(c.kind === 'police' ? 'POLICE CRUISER' : c.sub === 'tank' ? 'TANK' : c.sub === 'fire' ? 'FIRE ENGINE' : c.sub === 'amb' ? 'AMBULANCE' : 'CAR');
   c.drv = 'player'; P.car = c; c.rev = 0; c.revM = false; sfx.door();
+  if(c.model!=null)toast(models[c.model][0]);
   if (TOUCH && !G.tipCar) { G.tipCar = true; toast('Move the stick to steer', 3200); }
   if (G.mission && G.mission.type === 'deliver') G.mission.hint = false;
 }
@@ -2001,7 +2291,7 @@ function exitCar() {
 // A short press queues one swing even between animation frames.
 let punchTap=false,swing=0,punchSide=1;
 function queuePunch(){
-  if(G.state==='play'&&!P.car&&!P.wp)punchTap=true;
+  if(G.state==='play'&&!interior&&!P.car&&!P.wp)punchTap=true;
 }
 function resetSwing(){swing=0;punchTap=false}
 function updateSwing(dt){
@@ -2108,20 +2398,21 @@ function updatePlayer(dt) {
   }
   P.fireCd -= dt; if (P.flash > 0) P.flash -= dt;
   if (P.wp && P.fireCd <= 0 && (K.fire || K.KeyX || K.Space) && (P.ammo[P.wp] || 0) > 0) shoot(WPN[P.wp]);
-  if (actP) tryEnter();
+  if (actP) {const s=nearStore();if(s)enterStore(s);else tryEnter()}
 }
 
 /* Weapons, projectiles and crates */
 const WPN = {
   pistol: { n: 'PISTOL', cd: .36, spd: 270, life: .55, dmg: 14, sp: 0, max: 99, heat: .12, snd: 'pistol' },
   smg: { n: 'SMG', cd: .085, spd: 290, life: .5, dmg: 6, sp: .08, max: 200, heat: .04, snd: 'smg' },
-  rocket: { n: 'ROCKETS', cd: 1.0, spd: 150, life: 1.5, dmg: 0, sp: 0, max: 9, heat: 1, snd: 'rocket' }
+  flame: { n:'FLAMETHROWER', cd:.09, spd:120, life:.31, dmg:5, sp:.22, max:150, heat:.05, snd:'flare' },
+  rocket: { n: 'BAZOOKA', cd: 1.0, spd: 150, life: 1.5, dmg: 0, sp: 0, max: 9, heat: 1, snd: 'rocket' }
 };
-const ORDER = ['pistol', 'smg', 'rocket'];
+const ORDER = ['pistol', 'smg', 'flame', 'rocket'];
 const CRATE = { pistol: { c: '#e6e6e6' }, smg: { c: '#ffd23f' }, rocket: { c: '#e8453c' }, med: { c: '#3fd05a' }, bribe: { c: '#5aa0ff' }, card: { c: '#b080ff' }, life: { c: '#ff5ad2' } };
 const owned = () => ORDER.filter(k => (P.ammo[k] || 0) > 0);
 function cycleWeapon(){
-  if(G.state!=='play')return;
+  if(G.state!=='play'||interior)return;
   const slots=[null,...owned()];
   P.wp=slots[(slots.indexOf(P.wp)+1)%slots.length];
   resetSwing();toast(P.wp?WPN[P.wp].n:'FISTS',900);
@@ -2227,7 +2518,7 @@ function loadSave(){
 function writeSave(){
   if(!['play','end','won','pause'].includes(G.state)||G.lives<=0) return;
   const reset=G.state==='end', pos=P.car||P;
-  const state={v:2,money:G.money,lives:G.lives,mult:G.mult,nextLife:G.nextLife,time:G.time,
+  const state={v:2,fleet,bank,earnings,lease,rent,money:G.money,lives:G.lives,mult:G.mult,nextLife:G.nextLife,time:G.time,
     ammo:P.ammo,wp:P.wp,card:P.card,won:!!G.won,booths,crates,boothCd:G.boothCd,
     cooldown:garages.map(g=>g.cd),heat:reset?0:G.heat,crimeCd:reset?0:G.crimeCd,
     mission:reset?null:G.mission,car:reset?null:P.car,
@@ -2273,6 +2564,7 @@ function drawBigMap() {
   for (const b of booths) d(b.x, b.y, 3, '#ffd23f');
   for (const cr of crates) if (cr.cd <= 0) d(cr.x, cr.y, 2, CRATE[cr.k].c);
   if (G.mission && G.mission.type === 'deliver') d(G.mission.x, G.mission.y, 5, '#ffd23f');
+  for(const s of stores)d(s.x,s.y,5,s.color);
   d(P.x, P.y, 6, '#000'); d(P.x, P.y, 4, '#fff');
 }
 
@@ -2526,7 +2818,7 @@ function startGame(cont) {
   P.ammo = {}; P.wp = null; P.card = 0; P.fireCd = 0; shots = []; G.saveT = 3; cam.z = 1;
   G.time=G.crimeCd=G.spawnCd=G.flash=P.hitCd=0; P.a=-Math.PI/2;
   const save=cont?loadSave():null;
-  initWorld(save);
+  resetEconomy(save);initWorld(save);
   if(!save){
     for(const [dx,dy] of [[16,0],[-16,0],[0,16],[0,-16]]){
       const x=P.x+dx,y=P.y+dy;
@@ -2546,6 +2838,8 @@ function startGame(cont) {
 
 /* ============ update ============ */
 function update(dt) {
+  if(interior){tickInterior(dt);return}
+  if(lease&&G.state==='play'&&(rent+=dt)>=120){rent-=120;bank+=500;toast('IRON GARAGE  ·  $500 banked')}
   G.time += dt; if (G.flash > 0) G.flash -= dt; if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 8);
   readInput();
   if (G.state === 'end' || G.state === 'over') {
@@ -2556,6 +2850,7 @@ function update(dt) {
   }
   updatePlayer(dt);
   actP = false;
+  if(interior)return;
   for (let i = cars.length - 1; i >= 0; i--) updateCar(cars[i], dt);
   carVsCar();
   for (const p of peds) updatePed(p, dt);
@@ -2645,6 +2940,11 @@ function drawCar(c, cx, cy) {
   ctx.save(); ctx.translate(x + 2, y + 2); ctx.rotate(a); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-(sw / 2 - 1), -(sh / 2 - 1), sw - 2, sh - 2); ctx.restore();
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   ctx.drawImage(sp,-sw/2,-sh/2,sw,sh);
+  if(c.model!=null&&c.kind!=='wreck'){
+    const accent=['#fff2bc','#373646','#61e8fe','#d7bb79','#ffe677','#ff4488'][c.model];
+    for(const i of [-1,1])fr(ctx,-sw*.34,i*sh*.32,sw*.68,.48,accent);
+    if(c.model===4||c.model===3)for(let x=-5;x<3;x+=2)fr(ctx,x,-2,1.1,4,'#171c28');
+  }
   if(c.drv && c.kind!=='wreck' && ((c===P.car && INP.brake)||(c.drv==='ai'&&Math.hypot(c.vx,c.vy)<2))){
     for(const side of [-1,1])circ(ctx,1-sw/2,side*(sh/2-2.5),1,'#ff3929');
   }
@@ -3130,7 +3430,8 @@ function render(dt=1/60) {
   if (!P.car && G.state !== 'title') { if (G.state === 'end' && endKind === 'dead') drawDead({ x: P.x, y: P.y, col: '#ffd23f' }, cx, cy); else drawPlayer(cx, cy); }
   for (const sh of shots) {
     const x = Math.round(sh.x - cx), y = Math.round(sh.y - cy);
-    if (sh.k === 'rocket') { ctx.fillStyle = '#ddd'; ctx.fillRect(x - 2, y - 1, 4, 2); ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 2 - Math.sign(sh.vx) * 2, y - 1, 2, 2); }
+    if(sh.k==='flame'){const r=1+(1-sh.life/.31)*3;circ(ctx,x,y,r,'#ff5534aa');circ(ctx,x,y,r*.54,'#ffe773')}
+    else if (sh.k === 'rocket') { ctx.fillStyle = '#ddd'; ctx.fillRect(x - 2, y - 1, 4, 2); ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 2 - Math.sign(sh.vx) * 2, y - 1, 2, 2); }
     else { ctx.fillStyle = '#ffe98a'; ctx.fillRect(x - 1, y - 1, 2, 2); }
   }
   const inRialto=blocks.some(a=>rialtoIDs.has(a.b.id));
@@ -3185,6 +3486,7 @@ function render(dt=1/60) {
     ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   ctx.save(); ctx.scale(Z, Z);
+  storefronts(cx,cy,inV);
   ctx.font = 'bold 8px "Courier New",monospace'; ctx.textAlign = 'center';
   for (const t of texts) { ctx.fillStyle = '#000'; ctx.fillText(t.s, Math.round(t.x - cx) + 1, Math.round(t.y - cy) + 1); ctx.fillStyle = t.col; ctx.fillText(t.s, Math.round(t.x - cx), Math.round(t.y - cy)); }
   ctx.restore();
@@ -3205,7 +3507,7 @@ let hudT = 0;
 function hud() {
   $('money').innerHTML = '$' + fmt(G.money) + '<span class="mult">x' + G.mult + '</span>';
   $('lives').textContent = 'LIVES ' + '♥'.repeat(Math.max(0, G.lives));
-  $('goal').textContent = 'GOAL $' + fmt(GOAL);
+  $('goal').textContent='GARAGE '+fleet.filter(Boolean).length+' / 6';
   { const wd = P.wp && WPN[P.wp], ob = P.ammo[P.wp] || 0;
     $('wpn').innerHTML = (wd ? wd.n + ' <b style="color:#ffd23f">' + ob + '</b>' : 'FISTS') + (P.card ? ' · <b style="color:#b080ff">PASS</b>' : '');
     $('bFire').textContent=wd||P.car?'FIRE':'PUNCH';
@@ -3234,6 +3536,7 @@ function hud() {
   if (m && m.type === 'deliver' && ((G.time * 3) | 0) % 2) dot(m.x, m.y, 5, '#ffd23f', true);
   for (const c of crates) if (c.cd <= 0) dot(c.x, c.y, 2, CRATE[c.k].c);
   for (const c of cars) if (c.kind === 'police' && c.drv === 'ai') dot(c.x, c.y, 3, ((G.time * 6) | 0) % 2 ? '#ff3030' : '#4a6cff');
+  for(const s of stores)dot(s.x,s.y,3,s.color);
   dot(P.x, P.y, 4, '#000'); dot(P.x, P.y, 3, '#fff');
 }
 
@@ -3245,6 +3548,7 @@ function frame(now) {
   if(G.state==='title')return;
   if(G.state==='play'||G.state==='end')update(dt);
   if(G.state==='won'){writeSave();updateAudio();releaseControls();}
+  if(interior){drawInterior();return}
   render(dt);
   if (G.state !== 'title') { hudT -= dt; if (hudT <= 0) { hudT = 0.05; hud(); } }
 }

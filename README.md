@@ -1,8 +1,29 @@
 # Hotwire 97
 
-**Alpha 0.9 · Street Life** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and earn $30,000 in three lives. Explore five districts on foot or by car.
+**Alpha 0.10 · Motor Kings** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## Buying and owning cars
+
+From the cinema, cross the avenue on foot. Motor Kings is just northeast of the red sports car. Black Market is one block farther east and Iron Garage is immediately north of Motor Kings. Look for gold, pink and turquoise entrance signs. Walk to a doorway and tap **ENTER** or press **E**. Walk up to the counter and choose **SHOP** or press **E** again.
+
+Select an offer, then choose the action at the bottom of the catalog. On a keyboard use the arrow keys and Enter. Tap Close or press Escape to return to the room. Use the Street button, Android Back or Escape to go outside. Street simulation and mission clocks pause indoors. An unattended kiosk takes over outside staffed hours.
+
+| Model | Price | Speed rating | Durability |
+| --- | ---: | ---: | ---: |
+| Viper GT | $8,000 | 189 | 145 |
+| Desert Wolf | $12,000 | 146 | 310 |
+| Midnight RS | $18,000 | 214 | 190 |
+| Iron Buffalo | $25,000 | 141 | 650 |
+| Titan X | $50,000 | 132 | 2,400 |
+| Phantom 97 | $100,000 | 238 | 960 |
+
+Motor Kings puts you in the purchased car outside. Iron Garage retrieves any owned model in full condition at no extra charge, including after a wreck. Only one copy of each owned model can be on the street. Black Market sells gear, medkits and free passes.
+
+The garage also offers deposits and withdrawals of up to $1,000 per transaction. Savings are separate from cash penalties. A $5,000 garage share earns $500 in savings per 120 seconds of active outdoor play. All transactions use in-game currency. Purchases, savings and the garage share persist within the current save. Starting a new game or losing the last life clears that save.
+
+There is no longer a $30,000 finish line. Extra lives depend on cumulative earnings, so spending money does not defer the next reward. Alpha 0.9 saves start with an empty garage and retain cash, active missions, vehicles and inventory.
 
 ## Street Life
 
@@ -48,9 +69,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.9.0-alpha`, version code 11. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.10.0-alpha`, version code 12. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-09.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-10.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -72,7 +93,7 @@ Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium exe
 
 ```bash
 python3 mac/desktop.py
-for test in check street city signals district quarters audio mac; do
+for test in check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```

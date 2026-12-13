@@ -24,6 +24,7 @@ addEventListener('keydown',e=>{
   const k=e.code, enter=k==='Enter'||k==='NumpadEnter';
   if(k.startsWith('Arrow')||k==='Space'||enter)e.preventDefault();
   if(e.repeat)return;
+  if(G.state==='play'&&shopKey(k)){e.preventDefault();return;}
   if(k==='KeyF'){desktopFull();return;}
   if(k==='KeyM'){toggleSound();return;}
   if(G.state==='title'){
@@ -47,9 +48,8 @@ addEventListener('keydown',e=>{
 """)
 replace('CONFIRM NEW GAME','PRESS N AGAIN TO CONFIRM')
 replace('TAP TO START','ENTER  ·  START GAME')
-replace('ALPHA 0.9 · STREET LIFE','MAC  /  ALPHA 0.9')
+replace('ALPHA 0.10 · MOTOR KINGS','MAC  /  ALPHA 0.10')
 replace('Tap the map to resume','Press P or Enter to resume')
-replace('Tap to keep playing.','Press Enter to keep playing.')
 replace('Tap to restart','Press Enter to restart')
 replace('WASD · Move     E · Enter or exit     P · Map     M · Sound','F  Full screen     /     M  Sound     /     N  New game')
 replace('Stand by a car and press E','Press E to get in the red car')
