@@ -39,6 +39,7 @@ addEventListener('keydown',e=>{
   if(k==='KeyV'){$('zoomChoice').dispatchEvent(new Event('pointerdown'));if(G.state==='play')toast($('zoomChoice').textContent);return;}
   if(k==='KeyP'||k==='Escape'||(G.state==='pause'&&enter)){togglePause();return;}
   if(G.state!=='play')return;
+  if(k==="KeyJ")shifts.start();
   if(k==='Space'||k==='KeyX')queuePunch();
   K[k]=true;
   if(k==='KeyE'||enter)actP=true;
@@ -48,7 +49,7 @@ addEventListener('keydown',e=>{
 """)
 replace('CONFIRM NEW GAME','PRESS N AGAIN TO CONFIRM')
 replace('TAP TO START','ENTER  ·  START GAME')
-replace('ALPHA 0.11 · LIVING CITY','MAC  /  ALPHA 0.11')
+replace('ALPHA 0.12 · CITY SHIFTS','MAC  /  ALPHA 0.12')
 replace('Tap the map to resume','Press P or Enter to resume')
 replace('Tap to restart','Press Enter to restart')
 replace('WASD · Move     E · Enter or exit     P · Map     M · Sound','F  Full screen     /     M  Sound     /     N  New game')
@@ -57,7 +58,7 @@ replace('CONTINUE · $','ENTER · CONTINUE · $')
 replace('<p id="help"></p>',"""<div class="keys">
 <div><kbd>WASD</kbd> or <kbd>↑ ↓ ← →</kbd>  Drive and walk</div>
 <div><kbd>E</kbd> Enter / exit &nbsp; <kbd>Space</kbd> Punch / fire / handbrake</div>
-<div><kbd>P</kbd> Pause and map &nbsp; <kbd>V</kbd> Camera &nbsp; <kbd>Q</kbd> Cycle gear</div>
+<div><kbd>P</kbd> Pause and map &nbsp; <kbd>J</kbd> Job &nbsp; <kbd>V</kbd> Camera &nbsp; <kbd>Q</kbd> Cycle gear</div>
 </div><p id="help"></p>""")
 replace('</style>',"""#title h1{font-size:min(9vw,15vh)}
 #cover{margin-bottom:14vh}

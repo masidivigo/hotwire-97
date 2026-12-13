@@ -8,13 +8,15 @@ args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 html = root / "assets/index.html"
 source = html.read_text(encoding="utf-8")
-start, end = "// BEGIN living-city.js\n", "// END living-city.js"
-if source.count(start) != 1 or source.count(end) != 1:
-    raise SystemExit("Missing or duplicate module markers")
-before, body = source.split(start)
-_, after = body.split(end)
-module = (root / "game/living-city.js").read_text(encoding="utf-8")
-output = before + start + module.rstrip() + "\n" + end + after
+output = source
+for name in ("living-city.js", "shifts.js"):
+    start, end = f"// BEGIN {name}\n", f"// END {name}"
+    if output.count(start) != 1 or output.count(end) != 1:
+        raise SystemExit(f"Missing or duplicate markers for {name}")
+    before, body = output.split(start)
+    _, after = body.split(end)
+    module = (root / "game" / name).read_text(encoding="utf-8")
+    output = before + start + module.rstrip() + "\n" + end + after
 if output != source:
     if args.check:
         raise SystemExit("Run python3 game/sync.py to refresh the offline bundle")

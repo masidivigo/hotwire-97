@@ -1,8 +1,22 @@
 # Hotwire 97
 
-**Alpha 0.11 · Living City** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
+**Alpha 0.12 · City Shifts** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## City Shifts
+
+Walk east from Rialto to the yellow taxi by the park, across from Motor Kings. Look north along the avenue for the ambulance or south for the fire engine. Enter a service vehicle and tap **JOB** or press **J** while free of other missions. The same controls work in service vehicles found elsewhere.
+
+Follow the arrow to the colored ring. Brake until the white progress arc fills. Moving interrupts the stop. Leave the vehicle to cancel. A shift can be resumed from a save, including after boarding a passenger.
+
+| Vehicle | Call | Base pay before distance |
+| --- | --- | ---: |
+| Taxi | Pick up a passenger and drive to the marked stop | $450 |
+| Ambulance | Collect a patient and drive to the green clinic marker | $700 |
+| Fire engine | Hold position for four seconds to extinguish a street fire | $800 |
+
+The HUD shows pay including distance. Finish without losing vehicle health for an extra $150. Every third completed call in each role pays another $300. The three counts persist across saves. Calls have their own locations and run alongside ambient street events.
 
 ## Living City
 
@@ -45,6 +59,7 @@ There is no longer a $30,000 finish line. Extra lives depend on cumulative earni
 | --- | --- | --- |
 | Start or continue | Tap the title screen button | Enter |
 | New game | Tap New Game and confirm if a save exists | N, then N again to confirm |
+| Start a service call | JOB | J |
 | Move or drive | Drag the left stick | WASD or arrow keys |
 | Enter or exit a car | ENTER or EXIT | E |
 | On-foot action | PUNCH or FIRE | Space or X |
@@ -77,9 +92,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.11.0-alpha`, version code 13. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.12.0-alpha`, version code 14. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-11.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-12.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -97,14 +112,14 @@ Use English for game text, code comments, documentation, commits, issues and pul
 
 The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
-Edit [game/living-city.js](game/living-city.js) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
+Edit [game/living-city.js](game/living-city.js) or [game/shifts.js](game/shifts.js) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
 
 Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
 ```bash
 python3 game/sync.py --check
 python3 mac/desktop.py
-for test in living check commerce street city signals district quarters audio mac; do
+for test in shifts living check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```

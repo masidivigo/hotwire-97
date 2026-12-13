@@ -53,6 +53,10 @@ function createLivingCity(){
         if(!drop)continue;
       }
       if(!target&&cars.some(c=>distance(c,spot)<19))continue;
+      if(!target&&!siteWork){
+        const spawn=point(l,taxi?Math.max(l.start,t-178):t-65);
+        if(distance(spawn,P)<22||cars.some(c=>distance(c,spawn)<20))continue;
+      }
       const value=distance(spot,p)+(target?0:Math.random()*40+Math.max(0,Math.abs(spot.y-p.y)-65)*1.6);
       if(value<score){score=value;best={kind,l,t,spot,curb,drop}}
     }
@@ -368,7 +372,18 @@ function createLivingCity(){
   function customer(s){
     return visits.find(v=>v.s===s&&v.inside)?.a;
   }
-  return {reset,tick,drive,avoid,dispute,horn,road,overlay,incident,customer,traffic,stats,
+  function stops(){
+    const result=[];
+    for(const l of lanes){
+      for(let t=l.start+26;t<l.end-16;t+=72){
+        const p=point(l,t),curb=point(l,t,11);
+        if(tileP(p.x,p.y)===T_ROAD&&tileP(curb.x,curb.y)===T_SIDE)
+          result.push({...p,sx:curb.x,sy:curb.y,a:l.d*Math.PI/2});
+      }
+    }
+    return result;
+  }
+  return {reset,tick,drive,avoid,stops,dispute,horn,road,overlay,incident,customer,traffic,stats,
     held:p=>actors.has(p)&&valid(p),onCall:c=>routes.has(c)&&!c.sirenOff};
 }
 const city=createLivingCity();
