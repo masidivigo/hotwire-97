@@ -132,8 +132,9 @@ const weather=(()=>{
   const windowAt=(a,b)=>clamp(Math.min((G.time%360-a)/6,(b-G.time%360)/7),0,1);
   const rain=()=>Math.max(windowAt(20,66),windowAt(186,254));
   const fog=()=>Math.max(windowAt(67,100),windowAt(286,350));
+  const wetness=()=>Math.max(rain(),windowAt(31,83),windowAt(199,279));
   function road(cx,cy,w,h,inV){
-    const t=G.time,wet=Math.max(rain(),windowAt(31,83),windowAt(199,279));
+    const t=G.time,wet=wetness();
     if(!wet)return;
     const night=t%360>165&&t%360<307;
     ctx.save();ctx.globalAlpha=wet*(night?.26:.15);
@@ -183,5 +184,5 @@ const weather=(()=>{
     }
     ctx.restore();
   }
-  return {rain,fog,road,sky};
+  return {rain,fog,road,sky,wetness};
 })();

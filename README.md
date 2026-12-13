@@ -1,8 +1,16 @@
 # Hotwire 97
 
-**Alpha 0.14 · Street Details** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
+**Alpha 0.15 · Road Feel** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## Road Feel
+
+**Story meetings** now accept arrivals on foot. Drive slowly into the green ring or walk up to the named contact. The next dialogue opens automatically with the payment and reputation change. Continue an existing chapter from an Alpha 0.14 save. If the meeting was already credited, select STORY 02 to see Milo’s choice.
+
+**Police balance** limits the number of active pursuit cars to one per star. Other patrol cars follow normal traffic rules. Pursuers slow down when approaching, inflict less collision damage and no longer increase the wanted level for a collision they caused. Nearby units no longer multiply new heat. The arrest timer requires 2.8 seconds of close contact at low speed. The timed Getaway mission retains its three-star minimum.
+
+**Driving** now uses spring-damped body motion, braking load transfer and speed-dependent wet grip. Watch the rear tires for curling smoke on dry pavement and spray on wet roads. Severe front or rear damage can scatter glass. Marked streetlights and bins react to player impacts. These transient effects reset on reload. Traffic continues to use its own steering and braking model.
 
 ## Street Details
 
@@ -15,7 +23,7 @@ See [street-art.js](game/street-art.js) for rendering and [art.py](tests/art.py)
 
 ## City Stories • The Last Tape
 
-Tap **STORY** or press **C** when free of other jobs. June, a radio host, needs a ride for a missing recording. Meet Milo in Foundry, decide who gets the tape, then finish the story in one of two districts. The second chapter changes the route, payout, reputation and ending. Each of the three chapters starts from the story panel. Use a car and hold the brake in the turquoise ring for one second.
+Tap **STORY** or press **C** when free of other jobs. June, a radio host, needs a ride for a missing recording. Meet Milo in Foundry, decide who gets the tape, then finish the story in one of two districts. The second chapter changes the route, payout, reputation and ending. Each of the three chapters starts from the story panel. Walk into the turquoise ring or slow down inside it for 0.35 seconds in a car. A white arc fills during the stop.
 
 Tap the story objective or press **C** to review or drop the current call. A failed call can be retried. The panel pauses the simulation. On a keyboard use **1** or **2** to choose, **Enter** for the first option and **Escape** to return. Story progress and active calls persist in the existing save format. Older saves start with neutral reputation.
 
@@ -25,7 +33,7 @@ Each completed chapter adds two points in the destination district. Choosing a s
 
 Tap the radio strip or press **R** to cycle through Wave 97, Pulse FM and silence. Each station plays an original instrumental loop. Synthesized spoken breaks include ads, story updates and local news. Radio tuning is stored separately from game progress. All audio stays offline. See [audio notes](AUDIO.md).
 
-A six-minute city day includes two rain showers, wet streets, reflected vehicle lights and patches of fog. Rain is quieter inside a car and follows the City volume slider. Weather is cosmetic.
+A six-minute city day includes two rain showers, wet streets, reflected vehicle lights and patches of fog. Rain is quieter inside a car and follows the City volume slider. Rain and residual moisture reduce player tire grip. Fog affects visibility only.
 
 ## City Shifts
 
@@ -117,9 +125,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.14.0-alpha`, version code 16. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.15.0-alpha`, version code 17. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-14.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-15.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -137,14 +145,14 @@ Use English for game text, code comments, documentation, commits, issues and pul
 
 The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
-Edit the modules in [game](game) (living-city, shifts, stories, broadcast or street-art) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
+Edit the modules in [game](game) (living-city, shifts, stories, broadcast, street-art, patrol or handling) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
 
 Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
 ```bash
 python3 game/sync.py --check
 python3 mac/desktop.py
-for test in art stories shifts living check commerce street city signals district quarters audio mac; do
+for test in handling art stories shifts living check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```

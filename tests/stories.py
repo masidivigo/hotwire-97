@@ -55,10 +55,13 @@ with sync_playwright() as pw:
                 const {P,G,hud,render,updateMission}=__G,m=G.mission;
                 P.x=P.car.x=m.x;P.y=P.car.y=m.y;P.car.vx=20;updateMission(1);
                 if(m.hold)throw Error('moving car');
-                P.car.vx=P.car.vy=0;updateMission(.5);render(1);hud()
+                P.car.vx=P.car.vy=0;updateMission(.15);render(1);hud()
             }""")
             snap("meet"+str(i))
-            ev("__G.updateMission(.6);__G.hud()")
+            ev("__G.updateMission(.25);__G.hud()")
+            assert ev("__G.G.state==='story'")
+            assert "+$" in p.inner_text("#receipt")
+            act("#later","Escape")
             assert ev("__G.stories.file.chapter")==i+1
         assert ev("__G.G.money")== (4000 if mobile else 4500)
         assert ev("__G.stories.file.rep")==([2,2,0,-1,2] if mobile else [0,2,2,2,-1])
