@@ -50,7 +50,7 @@ addEventListener('keydown',e=>{
 """)
 replace('CONFIRM NEW GAME','PRESS N AGAIN TO CONFIRM')
 replace('TAP TO START','ENTER  ·  START GAME')
-replace('ALPHA 0.13 · CITY STORIES','MAC  /  ALPHA 0.13')
+replace('ALPHA 0.14 · STREET DETAILS','MAC  /  ALPHA 0.14')
 replace('Tap the map to resume','Press P or Enter to resume')
 replace('Tap to restart','Press Enter to restart')
 replace('WASD · Move     E · Enter or exit     P · Map     M · Sound','F  Full screen     /     M  Sound     /     N  New game')

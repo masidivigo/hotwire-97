@@ -1,8 +1,17 @@
 # Hotwire 97
 
-**Alpha 0.13 · City Stories** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
+**Alpha 0.14 · Street Details** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## Street Details
+
+- Pedestrian poses follow distance travelled. Walkers turn their shoulders, plant their feet and settle into an idle pose. Look for backpacks, caps, briefcases and open umbrellas during showers.
+- Collision marks follow the impact direction. Side scrapes, damaged lights, cracked glass and smoke appear as damage accumulates. Repainting restores the bodywork. Saved vehicles keep their damage marks. Vehicles from older saves use a generic damage pattern until the next impact or repair.
+- Rialto has warm brick paving. Foundry has hazard stripes and rooftop fans. South Strip has neon marquees and pavement stars. Look for striped parasols and rooftop pools in Palm Heights, copper details and blue glass in West End.
+- Approach arrows, stop bars and parking markings share the existing terrain cache. The update preserves street geometry, driving physics and the Alpha 0.13 save format.
+
+See [street-art.js](game/street-art.js) for rendering and [art.py](tests/art.py) for gait, impact directions and repair checks.
 
 ## City Stories • The Last Tape
 
@@ -108,9 +117,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.13.0-alpha`, version code 15. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.14.0-alpha`, version code 16. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-13.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-14.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -128,14 +137,14 @@ Use English for game text, code comments, documentation, commits, issues and pul
 
 The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
-Edit the modules in [game](game) (living-city, shifts, stories or broadcast) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
+Edit the modules in [game](game) (living-city, shifts, stories, broadcast or street-art) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
 
 Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
 ```bash
 python3 game/sync.py --check
 python3 mac/desktop.py
-for test in stories shifts living check commerce street city signals district quarters audio mac; do
+for test in art stories shifts living check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```
