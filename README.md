@@ -167,6 +167,13 @@ done
 
 The tests cover simulated touch input, save migration, pedestrian reactions, pickups, perspective, traffic, district rendering, audio and desktop controls. Test orientation, performance, pause and audio on physical devices before release.
 
+## Ideas for discussion
+
+- An Easter egg hidden in the city.
+- Optional cheat modes.
+
+Both ideas are awaiting design discussion. Neither is scheduled for a release yet.
+
 ## Credits and license
 
 Design references include [Bencepapa/gta](https://github.com/Bencepapa/gta), [SwapCityClassic](https://github.com/brentshiely/SwapCityClassic) and [GTA Geelong](https://github.com/BradleyFord/gta-geelong). Hotwire 97 uses original code, geometry and procedural artwork.
