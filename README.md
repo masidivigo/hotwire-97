@@ -1,8 +1,16 @@
 # Hotwire 97
 
-**Alpha 0.15 · Road Feel** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
+**Alpha 0.16 · Street Guide** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## Street Guide
+
+Pause with **II** or **P**. Choose **SET PIN** and tap or click the map. A tap on water or a building selects the nearest connected street. You can also choose Rialto, an available respray garage, Motor Kings or Iron Garage. Choose **RESUME** or tap the map outside pin mode to return to the city.
+
+Follow the amber line on the street and minimap. The route updates when you change streets. It follows the road grid and does not predict traffic or check lane direction. The pin survives a save and clears on arrival or with **CLEAR**. Older saves start without a pin.
+
+Stories, deliveries and service jobs take priority and show a turquoise route. Getaway hides the pin until the job ends. After a job your personal route returns. For the first story, follow the route into Milo’s green ring on foot or slow down inside it.
 
 ## Road Feel
 
@@ -125,9 +133,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.15.0-alpha`, version code 17. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.16.0-alpha`, version code 18. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-15.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-16.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -145,14 +153,14 @@ Use English for game text, code comments, documentation, commits, issues and pul
 
 The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
-Edit the modules in [game](game) (living-city, shifts, stories, broadcast, street-art, patrol or handling) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
+Edit the modules in [game](game) (living-city, shifts, stories, broadcast, street-art, patrol, handling or navigation) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
 
 Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
 ```bash
 python3 game/sync.py --check
 python3 mac/desktop.py
-for test in handling art stories shifts living check commerce street city signals district quarters audio mac; do
+for test in navigation handling art stories shifts living check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```

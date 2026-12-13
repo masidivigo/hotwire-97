@@ -141,6 +141,27 @@ body.indoors #radio{display:none}
 #episode #later{border:none;background:none;color:#ccd4e6;padding:8px 0}
 #episode button:hover,#brief:hover{color:white}
 @media(max-width:540px){#brief{top:105px}#radio{width:42vw;bottom:115px;left:42%}}
+#pause{padding:2vh 2vw;gap:2vw;flex-direction:row;background:#060c19e8}
+#mapCenter{order:1}
+#bigmap{display:block;width:min(42vw,70vh);max-height:none;outline:1px solid #91dfda;border:none;margin:1vh auto}
+#mixPanel,#destinations{position:static;transform:none;width:min(24vw,300px);display:grid;gap:1vh;padding:1.5vh 1vw;margin:0;background:#111b2c;border:1px solid #344558;border-radius:8px;box-sizing:border-box}
+#destinations{order:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+#routeNote,#resumeCity,[data-destination]{grid-column:1/-1}
+#routeNote{color:#ffdc84;font:bold clamp(11px,2.4vh,16px) monospace;min-height:2.4em;display:grid;place-items:center}
+#destinations button,#zoomChoice{padding:0 2px;color:#edfaf9;background:#21334d;border:1px solid #51637c;border-radius:4px;font:bold clamp(11px,2.6vh,16px) monospace;min-height:clamp(31px,9vh,52px)}
+#destinations button:disabled{opacity:.42}
+#destinations #resumeCity{background:#75e4ce;color:#101827}
+#destinations [aria-pressed=true]{color:#111b2c;background:#ffb15e}
+@media(max-aspect-ratio:1/1){
+#pause{flex-direction:column;gap:1vh}
+#mapCenter{order:-1}#pause h2{font-size:4vh}
+#bigmap{width:min(80vw,42vh)}
+#mixPanel,#destinations{width:94vw;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw;padding:1vw}
+#mixPanel input{margin:0}#zoomChoice{grid-column:1/-1}
+#destinations button,#zoomChoice{min-height:5vh;font-size:12px}
+#destinations [data-destination]{grid-column:auto}
+#routeNote{min-height:1.3em;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -186,7 +207,7 @@ body.indoors #radio{display:none}
 <div class="ov" id="title">
   <canvas id="sky" width="480" height="216"></canvas>
   <div id="cover">
-    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.15 · ROAD FEEL</div>
+    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.16 · STREET GUIDE</div>
     <h1>HOTWIRE<span>97</span></h1>
     <p>Answer the yellow payphones. Take on jobs.<br>Earn cash. Build your <b>dream garage</b>.</p>
     <div id="contBtn"></div>
@@ -197,11 +218,18 @@ body.indoors #radio{display:none}
 </div>
 <div class="ov" id="msg"><h2 id="mh"></h2><p id="mp"></p></div>
 <div class="ov" id="rot"><h2>↻</h2><p>Rotate your phone for a wider view</p><div class="go2" id="rotOk">Play in portrait</div></div>
-<div class="ov" id="pause"><h2>PAUSED</h2><p>Tap the map to resume</p><button id="zoomChoice"></button><div id="mixPanel">
+<div class="ov" id="pause"><div id="mapCenter"><h2>PAUSED</h2><canvas id="bigmap"></canvas><p>Tap the map to resume</p></div><div id="mixPanel">
 <label>Sirens<input id="sirensVol" type="range" min="0" max="100"></label>
 <label>City<input id="cityVol" type="range" min="0" max="100"></label>
 <label>Effects<input id="effectsVol" type="range" min="0" max="100"></label>
-</div><canvas id="bigmap" width="162" height="112"></canvas></div>
+<button id="zoomChoice"></button></div>
+<div id="destinations">
+<div id="routeNote" aria-live="polite"></div>
+<button id="setPin"></button><button id="clearPin">CLEAR</button>
+<button data-destination="home">Rialto</button><button data-destination="paint">Respray</button>
+<button data-destination="342">Motor Kings</button><button data-destination="341">Iron Garage</button>
+<button id="resumeCity">RESUME</button>
+</div></div>
 
 <script>
 (() => {
@@ -2347,6 +2375,216 @@ const handling=(()=>{
   return {reset,state,drive,tires,impact,collide,pose,tick,street,effects};
 })();
 // END handling.js
+// BEGIN navigation.js
+// Reuse the generated tile map. Build a reverse road-distance field only
+// when the destination changes, then follow it from each new player tile.
+const navigation=(()=>{
+  const count=TW*TH,queue=new Int32Array(count),cost=new Int32Array(count);
+  const links=new Int32Array(count),seen=new Uint32Array(count);
+  const network=new Uint8Array(count),steps=[1,TW,-1,-TW];
+  let stamp=0,pin=null,goal=null,route=[],tail=[],last=-1,placing=false;
+  const color=() => goal?.manual?'#ffae53':'#66f8ec';
+  const tile=p=>Math.floor(p.x/TILE)+Math.floor(p.y/TILE)*TW;
+  const center=n=>({x:(n%TW+.5)*TILE,y:(Math.floor(n/TW)+.5)*TILE});
+  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const here=()=>P.car||P;
+  function adjacent(u,i){
+    if(i===0&&u%TW===TW-1||i===2&&u%TW===0)return -1;
+    const v=u+steps[i];
+    return v>=0&&v<count?v:-1;
+  }
+  function flood(start){
+    cost.fill(-1);cost[start]=0;queue[0]=start;
+    let end=1;
+    for(let k=0;k<end;k++){
+      const u=queue[k];
+      for(let i=0;i<4;i++){
+        const v=adjacent(u,i);
+        if(v<0||cost[v]>=0||tiles[v]!==T_ROAD)continue;
+        cost[v]=cost[u]+1;queue[end++]=v;
+      }
+    }
+  }
+  function reset(save){
+    if(!network.some(Boolean)){
+      const [i,j]=NODELIST[0];
+      flood(tile({x:cxs[i],y:cys[j]}));
+      for(let n=0;n<count;n++)network[n]=cost[n]>=0?1:0;
+    }
+    const p=save?.pin;
+    pin=p&&p.x>=0&&p.x<WW&&p.y>=0&&p.y<WH&&!solidT(tileP(p.x,p.y))?
+      {x:p.x,y:p.y,name:String(p.name||'PIN').slice(0,20),manual:true}:null;
+    last=-1;route=[];goal=null;tail=[];placing=false;
+    sync();
+  }
+  // Walkable connections to doorways, sidewalks and parking spaces.
+  function access(start){
+    if(start<0||start>=count||solidT(tiles[start]))return [];
+    if(network[start])return [start];
+    stamp++;queue[0]=start;seen[start]=stamp;links[start]=-1;
+    let end=1;
+    for(let k=0;k<end;k++){
+      const u=queue[k];
+      if(network[u]){
+        const chain=[];
+        for(let n=u;n!==-1;n=links[n])chain.push(n);
+        return chain.reverse();
+      }
+      for(let i=0;i<4;i++){
+        const v=adjacent(u,i);
+        if(v<0||seen[v]===stamp||solidT(tiles[v]))continue;
+        links[v]=u;seen[v]=stamp;queue[end++]=v;
+      }
+    }
+    return [];
+  }
+  function build(start){
+    if(!tail.length)return [];
+    // On the last sidewalk segment, keep walking to the door.
+    const arrival=tail.indexOf(start);
+    if(arrival>=0)return tail.slice(arrival).map(center);
+    const path=access(start);
+    if(!path.length)return [];
+    let u=path[path.length-1],prev=-1;
+    while(cost[u]>0){
+      let dir=-1,best=Infinity;
+      for(let i=0;i<4;i++){
+        const v=adjacent(u,i);
+        if(v<0||cost[v]!==cost[u]-1)continue;
+        // Prefer continuing straight to avoid zigzags on wide roads.
+        const score=(i===prev?-WW:0)+gap(center(v),goal);
+        if(score<best){best=score;dir=i}
+      }
+      if(dir<0)return [];
+      prev=dir;u+=steps[dir];path.push(u);
+    }
+    path.push(...tail.slice(1));
+    return path.map(center);
+  }
+  function target(){
+    const m=G.mission;
+    if(!m)return pin;
+    if(!['story','shift','deliver'].includes(m.type))return null;
+    return {x:m.x,y:m.y,name:m.who|| (m.type==='deliver'?'GARAGE':m.kind.toUpperCase())};
+  }
+  function sync(){
+    if(!G.mission&&pin&&gap(pin,here())<20&&G.state==='play'){
+      toast(pin.name+'  ·  ARRIVED',1800);pin=null;writeSave();
+    }
+    const t=target();
+    if(!t){if(!goal)return;goal=null;route=[];last=-1;return}
+    if(!goal||goal.x!==t.x||goal.y!==t.y||goal.manual!==t.manual){
+      last=-1;tail=access(tile(t)).reverse();
+      if(tail.length)flood(tail[0]);
+    }
+    goal=t;
+    const n=tile(here());
+    if(n!==last){last=n;route=build(n)}
+  }
+  function trace(g,x,y,scale,width){
+    if(!goal||!route.length)return;
+    g.save();g.lineJoin='round';g.lineCap='round';
+    g.beginPath();g.moveTo((here().x-x)*scale,(here().y-y)*scale);
+    for(const a of route)g.lineTo((a.x-x)*scale,(a.y-y)*scale);
+    g.lineTo((goal.x-x)*scale,(goal.y-y)*scale);
+    g.strokeStyle='#071525cb';g.lineWidth=width+1.6;g.stroke();
+    g.strokeStyle=color();g.lineWidth=width;g.stroke();
+    g.restore();
+  }
+  function map(g,wx=0,wy=0,small=false){
+    if(!goal)return;
+    trace(g,wx*TILE,wy*TILE,1/TILE,small?1.55:4.5);
+    const x=goal.x/TILE-wx,y=goal.y/TILE-wy;
+    const r=small?2.45:8;
+    circ(g,x,y,r+1.1,'#0c1825');circ(g,x,y,r,color());circ(g,x,y,r*.45,'#0e2531');
+  }
+  function street(cx,cy,inV){
+    if(!goal)return;
+    const c=color();
+    if(route.length&&gap(here(),goal)>24){
+      ctx.save();ctx.globalAlpha=.58;
+      trace(ctx,cx,cy,1,1.4);
+      ctx.globalAlpha=.96;
+      for(let i=1;i<route.length;i++){
+        const a=route[i-1],b=route[i];
+        if(!inV(a.x,a.y,9)||gap(a,here())<13||gap(a,goal)<24)continue;
+        const bend=i>1&&(route[i-2].x!==b.x&&route[i-2].y!==b.y);
+        if(i%3!==1&&!bend)continue;
+        ctx.save();ctx.translate(a.x-cx,a.y-cy);
+        ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+        ctx.beginPath();ctx.moveTo(-2,-3);ctx.lineTo(1.7,0);ctx.lineTo(-2,3);
+        ctx.strokeStyle='#082333';ctx.lineWidth=3.1;ctx.stroke();
+        ctx.strokeStyle=c;ctx.lineWidth=1.65;ctx.stroke();ctx.restore();
+      }
+      ctx.restore();
+    }
+    if(goal.manual&&inV(goal.x,goal.y,24)){
+      ctx.save();ctx.beginPath();ctx.arc(goal.x-cx,goal.y-cy,17,0,Math.PI*2);
+      ctx.strokeStyle=c;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffae5338';ctx.fill();ctx.restore();
+    }
+  }
+  function cue(cx,cy){
+    if(!goal)return;
+    if(goal.manual)drawArrow(goal.x,goal.y,cx,cy,color());
+  }
+  function arrow(x,y,cx,cy){
+    if(!goal||goal.x!==x||goal.y!==y||!route.length)return null;
+    // Point to the first point beyond the viewport, not through the next block.
+    for(const p of route){
+      if(p.x<cx||p.y<cy||p.x>cx+viewW/cam.z||p.y>cy+viewH/cam.z)return p;
+    }
+    return null;
+  }
+  function controls(){
+    $('setPin').textContent=placing?'CANCEL':'SET PIN';
+    $('setPin').setAttribute('aria-pressed',String(placing));
+    $('bigmap').style.cursor=placing?'crosshair':'pointer';
+    $('clearPin').disabled=!pin;
+    $('routeNote').textContent=placing?'Tap a street on the map':G.mission?
+      (pin?'After job · '+pin.name:goal?'Job · '+goal.name:'Job in progress'):pin?pin.name:'Select a destination';
+  }
+  function savePin(t){
+    pin=t;placing=false;sync();writeSave();drawBigMap();
+  }
+  function choose(x,y){
+    // Pin clicks on buildings or the river snap to the nearest connected street.
+    let best=-1,dist=Infinity;
+    for(let n=0;n<count;n++){
+      if(!network[n])continue;
+      const dx=(n%TW+.5)*TILE-x,dy=(Math.floor(n/TW)+.5)*TILE-y;
+      if(dx*dx+dy*dy<dist){best=n;dist=dx*dx+dy*dy}
+    }
+    if(best<0)return;
+    const p=center(best);
+    savePin({...p,name:boroughs[areaAt(p.x,p.y)].name+' PIN',manual:true});
+  }
+  function pause(){
+    placing=false;sync();controls();
+  }
+  function shortcuts(){
+    $('destinations').addEventListener('pointerdown',e=>e.stopPropagation());
+    $('setPin').onclick=()=>{placing=!placing;controls()};
+    $('clearPin').onclick=()=>savePin(null);
+    $('resumeCity').onclick=()=>setPause(false);
+    $('bigmap').addEventListener('pointerdown',e=>{
+      if(!placing)return;
+      e.stopPropagation();e.preventDefault();
+      const box=$('bigmap').getBoundingClientRect();
+      choose(WW*(e.clientX-box.left)/box.width,WH*(e.clientY-box.top)/box.height);
+    });
+    for(const b of document.querySelectorAll('[data-destination]')){
+      b.onclick=()=>{
+        const k=b.dataset.destination;
+        const item=k==='home'?SPAWN:k==='paint'?garages.filter(g=>g.cd<=0).sort((a,b)=>gap(a,here())-gap(b,here()))[0]:stores.find(s=>s.id===Number(k));
+        if(!item){$('routeNote').textContent='No garage available';return}
+        savePin({x:item.x,y:item.y,name:b.textContent.toUpperCase(),manual:true});
+      };
+    }
+  }
+  shortcuts();
+  return {reset,sync,street,cue,arrow,map,controls,pause,get pin(){return pin},get goal(){return goal},get route(){return route}};
+})();
+// END navigation.js
 function genWorld() {
   tiles.fill(T_BLDG);
   for (let i = 0; i < NDX; i++) fillT(AXX.pos[i], 0, AXX.wid[i], TH, T_ROAD);
@@ -2949,7 +3187,7 @@ window.hotBack=()=>{
 };
 addEventListener('pagehide',window.hotPause);
 function togglePause() { if (G.state === 'play') setPause(true); else if (G.state === 'pause') setPause(false); }
-function setPause(p) { if (p && G.state === 'play') { $('radio').hidden=true;writeSave(); releaseControls(); G.state = 'pause'; updateAudio(); if(MASTER)MASTER.gain.setTargetAtTime(0,AC.currentTime,.012); drawBigMap(); $('pause').style.display = 'flex'; } else if (!p && G.state === 'pause') { audio(); if(MASTER)MASTER.gain.setTargetAtTime(muted?0:.85,AC.currentTime,.012); G.state = 'play'; $('pause').style.display = 'none'; last = performance.now(); } }
+function setPause(p) { if (p && G.state === 'play') { $('radio').hidden=true;writeSave(); releaseControls(); G.state = 'pause'; updateAudio(); if(MASTER)MASTER.gain.setTargetAtTime(0,AC.currentTime,.012); navigation.pause();drawBigMap(); $('pause').style.display = 'flex'; } else if (!p && G.state === 'pause') { audio(); if(MASTER)MASTER.gain.setTargetAtTime(muted?0:.85,AC.currentTime,.012); G.state = 'play'; $('pause').style.display = 'none'; last = performance.now(); } }
 function readInput() {
   let mx = 0, my = 0;
   if (K.ArrowLeft || K.KeyA) mx -= 1; if (K.ArrowRight || K.KeyD) mx += 1;
@@ -3992,7 +4230,7 @@ function loadSave(){
 function writeSave(){
   if(!['play','end','won','pause'].includes(G.state)||G.lives<=0) return;
   const reset=G.state==='end', pos=P.car||P;
-  const state={v:2,story:stories.file,shifts:shifts.record,fleet,bank,earnings,lease,rent,money:G.money,lives:G.lives,mult:G.mult,nextLife:G.nextLife,time:G.time,
+  const state={v:2,pin:navigation.pin,story:stories.file,shifts:shifts.record,fleet,bank,earnings,lease,rent,money:G.money,lives:G.lives,mult:G.mult,nextLife:G.nextLife,time:G.time,
     ammo:P.ammo,wp:P.wp,card:P.card,won:!!G.won,booths,crates,boothCd:G.boothCd,
     cooldown:garages.map(g=>g.cd),heat:reset?0:G.heat,crimeCd:reset?0:G.crimeCd,
     mission:reset?null:G.mission,car:reset?null:P.car,
@@ -4039,6 +4277,7 @@ function drawBigMap() {
   for (const cr of crates) if (cr.cd <= 0) d(cr.x, cr.y, 2, CRATE[cr.k].c);
   if (G.mission && ['deliver','shift','story'].includes(G.mission.type)) d(G.mission.x, G.mission.y, 5, '#ffd23f');
   for(const s of stores)d(s.x,s.y,5,s.color);
+  navigation.controls();navigation.map(g);
   d(P.x, P.y, 6, '#000'); d(P.x, P.y, 4, '#fff');
 }
 
@@ -4313,7 +4552,7 @@ function startGame(cont) {
   }
   applySave(save);
   populateDistricts();
-  patrol.reset();handling.reset();city.reset();shifts.reset(save);stories.reset(save);fm.reset();
+  patrol.reset();handling.reset();city.reset();shifts.reset(save);stories.reset(save);fm.reset();navigation.reset(save);
   writeSave();
   toast(save?'Game resumed':TOUCH?'Tap ENTER to get in the red car':'Stand by a car and press E',2600);
 
@@ -4468,8 +4707,11 @@ function drawPlayer(cx,cy){
   ctx.restore();
 }
 function drawArrow(tx, ty, cx, cy, col) {
-  const cw = viewW, ch = viewH, Zz = cam.z || 1, sx = (tx - cx) * Zz, sy = (ty - cy) * Zz;
+  const cw = viewW, ch = viewH, Zz = cam.z || 1;
+  let sx = (tx - cx) * Zz, sy = (ty - cy) * Zz;
   if (sx > 10 && sx < cw - 10 && sy > 10 && sy < ch - 10) return;
+  const via=navigation.arrow(tx,ty,cx,cy);
+  if(via){sx=(via.x-cx)*Zz;sy=(via.y-cy)*Zz}
   const mx = cw / 2, my = ch / 2, a = Math.atan2(sy - my, sx - mx);
   const k = Math.min((cw / 2 - 12) / Math.abs(Math.cos(a) || 1e-6), (ch / 2 - 12) / Math.abs(Math.sin(a) || 1e-6));
   const x = mx + Math.cos(a) * k, y = my + Math.sin(a) * k;
@@ -4909,6 +5151,7 @@ function render(dt=1/60) {
   drawWorld(cx, cy, vw, vh); jets(cx,cy); drawShadows(blocks);
   const inV = (x, y, m) => x > cx - m && x < cx + vw + m && y > cy - m && y < cy + vh + m;
   weather.road(cx,cy,vw,vh,inV);
+  navigation.sync();navigation.street(cx,cy,inV);navigation.cue(cx,cy);
   // Payphones
   if (!G.mission && G.boothCd <= 0) for (const b of booths) {
     if (!inV(b.x, b.y, 20)) continue;
@@ -5054,6 +5297,7 @@ function hud() {
   for (const c of cars) if (c.kind === 'police' && c.drv === 'ai') dot(c.x, c.y, 3, ((G.time * 6) | 0) % 2 ? '#ff3030' : '#4a6cff');
   if(!m)for(const c of cars)if(c.stand)dot(c.x,c.y,3,c.taxi?'#ffc62f':c.sub==='amb'?'#6affe0':'#ff7939');
   for(const s of stores)dot(s.x,s.y,3,s.color);
+  navigation.map(mx,wx,wy,true);
   dot(P.x, P.y, 4, '#000'); dot(P.x, P.y, 3, '#fff');
 }
 

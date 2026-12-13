@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parent.parent
 html = root / "assets/index.html"
 source = html.read_text(encoding="utf-8")
 output = source
-for name in ("living-city.js", "shifts.js", "stories.js", "broadcast.js", "street-art.js", "patrol.js", "handling.js"):
+for name in ("living-city.js", "shifts.js", "stories.js", "broadcast.js", "street-art.js", "patrol.js", "handling.js", "navigation.js"):
     start, end = f"// BEGIN {name}\n", f"// END {name}"
     if output.count(start) != 1 or output.count(end) != 1:
         raise SystemExit(f"Missing or duplicate markers for {name}")
