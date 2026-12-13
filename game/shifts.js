@@ -68,10 +68,10 @@ const shifts=(()=>{
       sfx.door();
     }
     const tip=c.hp>=m.hp?150:0;
-    const n=++record[m.kind],pay=m.reward+tip+(n%3===0?300:0);
+    const n=++record[m.kind],local=stories.shift(m),pay=m.reward+local+tip+(n%3===0?300:0);
     G.mission=null;G.boothCd=5;
     addMoney(pay,undefined,undefined,true);
-    toast(roles[m.kind].name+' #'+n+'  +$'+fmt(pay)+(n%3===0?' · Shift bonus':tip?' · Clean run':''),3000);
+    toast(roles[m.kind].name+' #'+n+'  +$'+fmt(pay)+(local?' · REP +$'+local:'')+(n%3===0?' · Shift bonus':tip?' · Clean run':''),3000);
     writeSave();
   }
   const duration=m=>m.loaded?1:roles[m.kind].delay;

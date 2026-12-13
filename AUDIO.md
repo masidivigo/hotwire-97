@@ -1,4 +1,12 @@
-# Hotwire 97 · Audio 0.5
+# Hotwire 97 · Audio
+
+## City Stories
+
+Wave 97 plays *Midnight Transfer* at 98 BPM. Pulse FM plays *Second Shift* at 122 BPM. Both are original sixteen-bar instrumental loops synthesized by [broadcast.js](game/broadcast.js). This module also generates filtered rain noise. The news and ad scripts are original English dialogue rendered with the Flite SLT and RMS synthetic voices through FFmpeg. Each line is embedded as mono MP3 with a caption. No network, microphone or device speech engine is needed.
+
+To regenerate the speech bank after changing the script, install FFmpeg with the Flite filter and libmp3lame support, then run `python3 game/voices.py`. The bank is already embedded in assets/index.html for normal builds.
+
+## Street sound samples
 
 The samples below were released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They were trimmed, filtered, normalized and converted to mono MP3 at 24 kHz. The track names match the keys in AUDIO_BANK.
 

@@ -1,8 +1,22 @@
 # Hotwire 97
 
-**Alpha 0.12 · City Shifts** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
+**Alpha 0.13 · City Stories** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and build a personal car collection. Explore five districts on foot or by car.
 
 The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
+
+## City Stories • The Last Tape
+
+Tap **STORY** or press **C** when free of other jobs. June, a radio host, needs a ride for a missing recording. Meet Milo in Foundry, decide who gets the tape, then finish the story in one of two districts. The second chapter changes the route, payout, reputation and ending. Each of the three chapters starts from the story panel. Use a car and hold the brake in the turquoise ring for one second.
+
+Tap the story objective or press **C** to review or drop the current call. A failed call can be retried. The panel pauses the simulation. On a keyboard use **1** or **2** to choose, **Enter** for the first option and **Escape** to return. Story progress and active calls persist in the existing save format. Older saves start with neutral reputation.
+
+Each completed chapter adds two points in the destination district. Choosing a side costs one point with the other district. Each completed service call adds one point where it ends. Existing positive reputation adds $25 per point to local service pay, up to $250 per call. Check the five scores on the pause map or story panel.
+
+### In-car radio and weather
+
+Tap the radio strip or press **R** to cycle through Wave 97, Pulse FM and silence. Each station plays an original instrumental loop. Synthesized spoken breaks include ads, story updates and local news. Radio tuning is stored separately from game progress. All audio stays offline. See [audio notes](AUDIO.md).
+
+A six-minute city day includes two rain showers, wet streets, reflected vehicle lights and patches of fog. Rain is quieter inside a car and follows the City volume slider. Weather is cosmetic.
 
 ## City Shifts
 
@@ -59,6 +73,8 @@ There is no longer a $30,000 finish line. Extra lives depend on cumulative earni
 | --- | --- | --- |
 | Start or continue | Tap the title screen button | Enter |
 | New game | Tap New Game and confirm if a save exists | N, then N again to confirm |
+| Story panel | STORY or current story objective | C |
+| Change radio station | Radio strip | R |
 | Start a service call | JOB | J |
 | Move or drive | Drag the left stick | WASD or arrow keys |
 | Enter or exit a car | ENTER or EXIT | E |
@@ -92,9 +108,9 @@ The pause menu has separate levels for sirens, city ambience and effects. The si
 
 ## Android build
 
-Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.12.0-alpha`, version code 14. No internet permission is required.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.13.0-alpha`, version code 15. No internet permission is required.
 
-On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-12.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-13.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
 The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
@@ -112,14 +128,14 @@ Use English for game text, code comments, documentation, commits, issues and pul
 
 The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
-Edit [game/living-city.js](game/living-city.js) or [game/shifts.js](game/shifts.js) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
+Edit the modules in [game](game) (living-city, shifts, stories or broadcast) and run `python3 game/sync.py` to embed changes into the self-contained HTML before building either platform.
 
 Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
 ```bash
 python3 game/sync.py --check
 python3 mac/desktop.py
-for test in shifts living check commerce street city signals district quarters audio mac; do
+for test in stories shifts living check commerce street city signals district quarters audio mac; do
   python3 "tests/$test.py" || exit 1
 done
 ```
