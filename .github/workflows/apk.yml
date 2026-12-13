@@ -14,12 +14,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Verifica Android SDK 35
+      - name: Check Android SDK 35
         run: |
           if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
-      - name: Compila e verifica APK
+      - name: Build and verify APK
         env:
           SIGNING_KEY: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.HOTWIRE_ALPHA_BASE64 || '' }}
           HW_PASS: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.HOTWIRE_ALPHA_PASSWORD || '' }}
@@ -28,11 +28,11 @@ jobs:
           if [[ -n "$SIGNING_KEY" ]]; then
             printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEY"
           else
-            echo "::warning::Chiave temporanea. Questo APK richiede una nuova installazione."
+            echo "::warning::Temporary signing key. This APK requires a fresh installation."
           fi
           bash build.sh
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
         with:
           name: Hotwire97-Android
-          path: Hotwire97-Alpha-08.apk
+          path: Hotwire97-Alpha-09.apk

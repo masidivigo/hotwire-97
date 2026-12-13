@@ -1,6 +1,6 @@
 # Hotwire 97 · Audio 0.5
 
-Campioni pubblicati con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Estratti, filtrati, normalizzati e convertiti in mono MP3 a 24 kHz. I nomi corrispondono alle tracce incorporate in AUDIO_BANK.
+The samples below were released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They were trimmed, filtered, normalized and converted to mono MP3 at 24 kHz. The track names match the keys in AUDIO_BANK.
 
 - patrol — [conleec](https://freesound.org/people/conleec/sounds/159753/)
 - rescue — [guitarguy1985](https://freesound.org/people/guitarguy1985/sounds/58018/)

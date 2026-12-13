@@ -10,10 +10,10 @@ final class GameDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandle
         let bar = NSMenu()
         let main = NSMenuItem()
         let menu = NSMenu()
-        menu.addItem(withTitle: "Informazioni su Hotwire 97", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: "About Hotwire 97", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Nascondi Hotwire 97", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        menu.addItem(withTitle: "Esci da Hotwire 97", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Hide Hotwire 97", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        menu.addItem(withTitle: "Quit Hotwire 97", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         main.submenu = menu
         bar.addItem(main)
         NSApp.mainMenu = bar
@@ -47,7 +47,7 @@ final class GameDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandle
         if testing { checkReady() }
     }
     func checkReady(){
-        game.evaluateJavaScript("Boolean(window.__G && __G.NODELIST.length && document.getElementById('goBtn').textContent.includes('INVIO'))") { result,error in
+        game.evaluateJavaScript("Boolean(window.__G && __G.NODELIST.length && document.getElementById('goBtn').textContent.includes('ENTER'))") { result,error in
             if result as? Bool == true {
                 self.game.evaluateJavaScript("document.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})); __G.G.state==='play' && __G.cars.length>0") { ok,err in
                     if ok as? Bool == true {self.checkAudio(); return}

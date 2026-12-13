@@ -9,7 +9,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as profile:
         p.on('pageerror',lambda e: errors.append(str(e)))
         p.set_default_timeout(6000)
         p.goto(url)
-        p.wait_for_function("document.querySelector('#goBtn').textContent!=='CARICO LA CITTÀ…'")
+        p.wait_for_function("document.querySelector('#goBtn').textContent!=='LOADING CITY…'")
         if os.getenv('SNAPS'):p.screenshot(path=f'/tmp/mac{run}.png',scale='css')
         key=p.keyboard.press
         assert p.evaluate("getComputedStyle(document.getElementById('touch')).display==='none'")

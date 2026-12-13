@@ -38,24 +38,26 @@ addEventListener('keydown',e=>{
   if(k==='KeyV'){$('zoomChoice').dispatchEvent(new Event('pointerdown'));if(G.state==='play')toast($('zoomChoice').textContent);return;}
   if(k==='KeyP'||k==='Escape'||(G.state==='pause'&&enter)){togglePause();return;}
   if(G.state!=='play')return;
+  if(k==='Space'||k==='KeyX')queuePunch();
   K[k]=true;
   if(k==='KeyE'||enter)actP=true;
   if(k==='KeyQ')cycleWeapon();
   audio();
 });
 """)
-replace('TOCCA PER INIZIARE','INVIO  ·  INIZIA PARTITA')
-replace('ALPHA 08 · CITY LIGHTS','MAC  /  ALPHA 08')
-replace('Tocca la mappa per riprendere','P o Invio per riprendere')
-replace('Tocca per continuare a giocare.','Premi Invio per continuare.')
-replace('Tocca per ricominciare','Premi Invio per ricominciare')
-replace('WASD · Muoviti     E · Entra o esci     P · Mappa     M · Audio','F  Schermo intero     /     M  Audio     /     N  Nuova partita')
-replace('Avvicinati a un’auto e premi E','Premi E per salire sulla rossa')
-replace('CONTINUA · $','INVIO · CONTINUA · $')
+replace('CONFIRM NEW GAME','PRESS N AGAIN TO CONFIRM')
+replace('TAP TO START','ENTER  ·  START GAME')
+replace('ALPHA 0.9 · STREET LIFE','MAC  /  ALPHA 0.9')
+replace('Tap the map to resume','Press P or Enter to resume')
+replace('Tap to keep playing.','Press Enter to keep playing.')
+replace('Tap to restart','Press Enter to restart')
+replace('WASD · Move     E · Enter or exit     P · Map     M · Sound','F  Full screen     /     M  Sound     /     N  New game')
+replace('Stand by a car and press E','Press E to get in the red car')
+replace('CONTINUE · $','ENTER · CONTINUE · $')
 replace('<p id="help"></p>',"""<div class="keys">
-<div><kbd>WASD</kbd> o <kbd>↑ ↓ ← →</kbd>  Guida e movimento</div>
-<div><kbd>E</kbd> Entra / esci &nbsp; <kbd>Spazio</kbd> Freno a mano</div>
-<div><kbd>P</kbd> Pausa e mappa &nbsp; <kbd>V</kbd> Visuale</div>
+<div><kbd>WASD</kbd> or <kbd>↑ ↓ ← →</kbd>  Drive and walk</div>
+<div><kbd>E</kbd> Enter / exit &nbsp; <kbd>Space</kbd> Punch / fire / handbrake</div>
+<div><kbd>P</kbd> Pause and map &nbsp; <kbd>V</kbd> Camera &nbsp; <kbd>Q</kbd> Cycle gear</div>
 </div><p id="help"></p>""")
 replace('</style>',"""#title h1{font-size:min(9vw,15vh)}
 #cover{margin-bottom:14vh}

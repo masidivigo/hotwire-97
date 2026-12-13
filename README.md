@@ -1,66 +1,86 @@
-# Hotwire 97 · Android Alpha 08 City Lights
+# Hotwire 97
 
-Versione 0.8.0-alpha, codice 9, pacchetto it.masidivigo.hotwire97. Android 8 o successivo, System WebView aggiornato. Nessun permesso di rete. La grafica HD conserva il campo visivo originale. Il canvas usa da 2 a 6 pixel per unità di gioco, le texture urbane sono a risoluzione doppia o tripla e i veicoli sono disegnati a risoluzione 8×. Il gioco è incluso in assets/index.html. Il dominio virtuale usato dalla WebView mantiene locale lo spazio dei salvataggi.
+**Alpha 0.9 · Street Life** is an offline, top-down arcade game set in a fictional city in 1997. Start outside the Rialto cinema, answer yellow payphones and earn $30,000 in three lives. Explore five districts on foot or by car.
 
-## Alpha 08 · City Lights
+The game, documentation and development language are English. Android, macOS and the standalone browser edition share [one game source](assets/index.html).
 
-La mappa in pausa indica cinque zone. Rialto ospita il cinema, il parco e il campo da basket. Foundry ha capannoni numerati, South Strip insegne e piscine sui tetti, Palm Heights tegole in cotto e West End lucernari e coperture metalliche. I quartieri riusano la geometria e il salvataggio precedenti. Il nome appare per tre secondi quando si entra in una zona fuori missione. Le attività di strada di Rialto usano i pedoni del gioco e si interrompono quando si spaventano.
+## Street Life
 
-## Alpha 07 · Rialto 97
+- Discover 89 pickups across the city. Fifty new locations are spread evenly across the five districts. A floating badge identifies each item and a label appears as you approach.
+- Select **FISTS** to punch on foot. A swing can briefly stagger one nearby pedestrian. Bystanders may flee and a reported incident can increase your wanted level. Punches award no cash.
+- Resume an Alpha 0.8 save with its current mission, cash and pickup cooldowns. The game migrates the old getaway identifier and adds the new locations on load.
 
-Visuale ravvicinata a 1,76×, nuovi raccordi stradali tangenti ai marciapiedi, segnaletica arretrata, tracce di pneumatici e asfalto granulare. Chiome procedurali, pedoni con falcata articolata, carrozzerie e luci ridisegnate. A Rialto cerca il campo da basket a nord di Wave 97. La densità del canvas dipende dallo schermo, con un budget indicativo di 2,85 milioni di pixel.
+## Controls
 
-## Alpha 06 · Rialto
+| Action | Android | Mac or desktop browser |
+| --- | --- | --- |
+| Start or continue | Tap the title screen button | Enter |
+| New game | Tap New Game and confirm if a save exists | N, then N again to confirm |
+| Move or drive | Drag the left stick | WASD or arrow keys |
+| Enter or exit a car | ENTER or EXIT | E |
+| On-foot action | PUNCH or FIRE | Space or X |
+| Cycle gear, including fists | Tap the gear label | Q |
+| Handbrake | BRAKE | Space |
+| Pause and view map | II or Android Back | P or Escape |
+| Change camera | Camera in the pause menu | V |
+| Mute | Music note | M |
+| Full screen | Automatic | F |
 
-Una nuova partita parte davanti al cinema Rialto. Il quartiere iniziale comprende 15 edifici con geometria WebGL, un atlante di materiali disegnato localmente, la torre Wave 97 e il parco con fontane. Se WebGL manca o perde il contesto, Canvas 2D mantiene i nuovi tetti e usa le facciate classiche. Il resto della città conserva il renderer precedente. Le partite salvate riprendono dalla posizione precedente.
+Start beside the red sports car. Push the stick farther to accelerate and slow down before getting out. Dynamic view widens at speed. Classic keeps the scale fixed and Close-up uses 1.76× zoom.
 
-## Gioco
+On the pause map, white marks your position, yellow marks payphones and pink marks garages. A delivery highlights its destination in yellow. Tap the map to resume. On Android a second Back press while paused backgrounds the app.
 
-In pausa tocca Visuale per passare da Dinamica a Classica o Ravvicinata. La scelta resta sul dispositivo. In modalità Dinamica la visuale si allarga con la velocità. I semafori regolano il traffico ordinario agli incroci principali.
+## City guide
 
+| District | Look for |
+| --- | --- |
+| Rialto | Cinema queue, Wave 97 radio tower, basketball court and lakeside runners |
+| Foundry | Numbered industrial bays, smoking stacks and amber streetlights |
+| South Strip | Neon signs, motels and rooftop pools |
+| Palm Heights | Terracotta roofs and warm lighting |
+| West End | Metal roofs, skylights and record shops |
 
-Tocca ENTRA vicino alla sportiva rossa. Trascina il pollice sinistro verso la direzione desiderata. Più lo allontani dal centro, più acceleri. FRENO aiuta nella derapata. Rallenta per uscire. A piedi avvicinati ai telefoni gialli per le missioni. In pausa la mappa mostra la posizione in bianco, le cabine in giallo e i garage in rosa. La destinazione di consegna è evidenziata in giallo.
+## Saves and audio
 
-Indietro apre la pausa. Un secondo Indietro porta l'app in background. Tocca la mappa per riprendere. Salvataggio locale ogni tre secondi di gioco e alla pausa, dopo le missioni e le penalità. La partita ripristina il veicolo in uso e la posizione. Il traffico e i pedoni vengono rigenerati. Il salvataggio del browser è separato da quello Android. Disinstallare cancella i progressi locali.
+Progress saves locally every three seconds of play, on pause and after missions or penalties. Traffic and pedestrians regenerate. Each platform has separate storage. For browser play, keep the same browser profile and file path outside private mode. Back up your progress where possible before uninstalling. Removing the Android app deletes local data.
 
-## Compilazione
+The pause menu has separate levels for sirens, city ambience and effects. The sirens slider also controls the helicopter. All 21 audio samples are embedded for offline playback. See [audio credits and CC0 sources](AUDIO.md).
 
-Su Linux servono JDK 17, zip, Android SDK Platform 35 e Build Tools 35.0.0. Impostare ANDROID_HOME e avviare bash build.sh. Con ECJ impostata sul percorso di ecj.jar si usa Eclipse Compiler invece di javac. Per impostazione predefinita viene generata una chiave locale di prova in ~/.android/hotwire97-alpha.p12. Il percorso si cambia con KEY. Per installare sopra questa alpha conservare e riutilizzare la chiave originale in un luogo privato. Mai pubblicare la chiave nel repository. Usare una firma diversa per la distribuzione definitiva.
+## Android build
 
-Android Alpha compila e verifica ogni push su main. Per scaricare un APK da Actions avviare manualmente Run workflow. Per mantenere la firma usare i secret HOTWIRE_ALPHA_BASE64 (PKCS12 codificato in base64) e HOTWIRE_ALPHA_PASSWORD. In assenza della chiave la build genera una firma temporanea. Aggiornare versionCode ad ogni rilascio.
+Android 8 or later with an up-to-date System WebView. The package is `it.masidivigo.hotwire97`, version `0.9.0-alpha`, version code 11. No internet permission is required.
 
-## Test e limiti
+On Linux, install JDK 17, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK root and run `bash build.sh`. The output is `Hotwire97-Alpha-09.apk`. Set `ECJ` to the path of ecj.jar to use the Eclipse compiler.
 
-Con Python, Playwright e Chromium eseguire python tests/check.py. CHROME può indicare un eseguibile locale. Il test esegue il gioco in un browser touch simulato. Il wrapper Android richiede ulteriori prove su telefono, soprattutto per pausa, audio e orientamento.
+The default development keystore is `~/.android/hotwire97-alpha.p12`. Override the location with `KEY` and provide its password through `HW_PASS`. Keep the original key private and reuse it for upgrades. Use a separate production key for public releases.
 
-## Licenza
+The Android Alpha workflow builds and verifies pushes to main. Run it manually to download an APK artifact. Manual builds on main can use the secrets `HOTWIRE_ALPHA_BASE64` and `HOTWIRE_ALPHA_PASSWORD` for the base64-encoded PKCS12 key and its password. Builds with temporary keys require a fresh installation.
 
-Hotwire 97 è distribuito con [GNU GPL versione 3](LICENSE) (SPDX `GPL-3.0-only`). Il software viene fornito senza garanzia nei limiti previsti dalla licenza.
+## Mac and browser builds
 
-Il codice sorgente, la grafica procedurale e le istruzioni per la compilazione sono inclusi in questo repository. Per ogni APK distribuito, rendere disponibile anche l'archivio dei sorgenti della stessa revisione. Conservare separatamente le chiavi di firma.
+Run `python3 mac/desktop.py` to create the self-contained `Hotwire97-Mac.html`. Open it in a current desktop browser. On macOS with Xcode and Python 3, run `bash mac/build.sh --smoke` to build a universal app and check startup and audio in WebKit.
 
-## Riferimenti di design
+The Hotwire 97 Mac workflow provides the HTML file and `Hotwire97-Mac.zip`. Unzip the app and move it to Applications. It supports Intel and Apple Silicon on macOS 12 or later. The build is ad hoc signed and has no Apple notarization. If macOS blocks launch, use the browser edition.
 
-Per i semafori e la visuale regolabile abbiamo preso spunto dalle descrizioni di [Bencepapa/gta](https://github.com/Bencepapa/gta) e [SwapCityClassic](https://github.com/brentshiely/SwapCityClassic). Le implementazioni in Hotwire sono originali.
+## Development
 
-## Alpha 04 City
+Use English for game text, code comments, documentation, commits, issues and pull requests. Preserve existing save keys and package identifiers. Update the version code for each Android release. Never commit signing keys.
 
-Ogni edificio ha una base fissa e un tetto che si allarga in prospettiva in funzione dell’altezza. Il punto di fuga segue il giocatore, anche quando la telecamera anticipa una curva. La scena è disegnata in Canvas 2D con proiezione prospettica. Per limitare il lavoro a ogni fotogramma il motore seleziona gli edifici nelle celle vicine alla visuale.
+The renderer combines Canvas 2D with a WebGL mesh for 15 Rialto buildings. Canvas renders the same roof artwork if WebGL is unavailable. The engine caches terrain chunks, uses up to six canvas pixels per world unit and draws vehicle artwork at 8× resolution.
 
-La torre WAVE 97, vicino all’incrocio di partenza, è un riferimento visivo. Nei distretti industriali si distinguono lucernari e comignoli animati. Le ombre cambiano direzione e le finestre si accendono progressivamente al crepuscolo. L’idea di caratterizzare i luoghi attraverso l’architettura è ispirata a [GTA Geelong](https://github.com/BradleyFord/gta-geelong). La geometria, il codice e la grafica di Hotwire sono originali.
+Install Python 3, Playwright and Chromium. Set `CHROME` to a custom Chromium executable if needed. Run from the repository root.
 
-Eseguire anche `python tests/city.py` per verificare la proiezione agli incroci e `python tests/signals.py` per la logica dei semafori.
+```bash
+python3 mac/desktop.py
+for test in check street city signals district quarters audio mac; do
+  python3 "tests/$test.py" || exit 1
+done
+```
 
-## Mac · Alpha 08
+The tests cover simulated touch input, save migration, pedestrian reactions, pickups, perspective, traffic, district rendering, audio and desktop controls. Test orientation, performance, pause and audio on physical devices before release.
 
-Il pacchetto della sezione Actions, Hotwire 97 Mac, contiene due versioni offline. Estrarre Hotwire97-Mac.zip e spostare Hotwire 97.app in Applicazioni prima di iniziare. App universale per Mac Intel e Apple Silicon, macOS 12 o successivo, firma locale senza notarizzazione Apple. Se il Mac blocca l’avvio, aprire Hotwire97-Mac.html con un browser aggiornato. Ogni versione ha il proprio salvataggio locale. Per la versione browser usare lo stesso file, nello stesso percorso e con lo stesso browser, fuori dalla modalità privata.
+## Credits and license
 
-Invio avvia o continua, N seleziona Nuova partita, WASD o frecce muovono il personaggio. E sale e scende, spazio aziona il freno a mano in auto, V cambia visuale, P mette in pausa e mostra la mappa, M regola l’audio e F alterna lo schermo intero.
+Design references include [Bencepapa/gta](https://github.com/Bencepapa/gta), [SwapCityClassic](https://github.com/brentshiely/SwapCityClassic) and [GTA Geelong](https://github.com/BradleyFord/gta-geelong). Hotwire 97 uses original code, geometry and procedural artwork.
 
-Per creare il file autonomo eseguire `python3 mac/desktop.py`. Per l’app universale eseguire `bash mac/build.sh --smoke` su macOS con Xcode e Python 3. Il test browser si esegue con `python3 tests/mac.py` dopo la generazione del file HTML.
-
-## Alpha 05 · Audio
-
-I 21 campioni in AUDIO_BANK sono incorporati nel gioco e funzionano offline. Gli autori, i collegamenti originali e la licenza CC0 dei campioni sono in [AUDIO.md](AUDIO.md). Il codice del progetto resta sotto GPL-3.0-only. La schermata di pausa permette di regolare separatamente sirene, sottofondo urbano ed effetti. Il livello delle sirene controlla anche il rotore dell'elicottero. Il pulsante audio e il tasto M su Mac silenziano l’intero mix.
-
-Il test `python tests/audio.py` verifica la decodifica, l’uscita audio, la pausa e il controllo del livello delle sirene. Il test di avvio macOS verifica anche la decodifica di tutti i campioni in WebKit.
+The project is distributed under [GNU GPL version 3](LICENSE) (`GPL-3.0-only`) without warranty to the extent allowed by the license. Provide corresponding source for the same revision when distributing builds. The audio samples retain their separate CC0 dedication.

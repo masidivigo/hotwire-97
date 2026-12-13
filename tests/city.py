@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e: errors.append(str(e)))
     code=(Path(__file__).resolve().parents[1]/'assets/index.html').read_text()
     page.set_content(code.replace('window.__G = {','window.__G = { render, next:()=>fno++,'))
-    page.wait_for_function('window.__G && __G.bld.length && document.querySelector("#goBtn").textContent.includes("TOCCA")')
+    page.wait_for_function('window.__G && __G.bld.length && document.querySelector("#goBtn").textContent.includes("TAP")')
     print(page.evaluate("""()=>{
       const {G,P,bld,skyline,next,NODELIST,cxs,cys}=__G;
       const stats={towers:0,radio:0,sheds:0,stacks:0,projections:0};

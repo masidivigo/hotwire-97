@@ -12,9 +12,10 @@ with sync_playwright() as pw:
   p.route('**/*',lambda route:route.fulfill(path=Path(__file__).resolve().parents[1]/'assets/index.html',content_type='text/html'))
   p.goto('https://appassets.androidplatform.net/index.html')
   ev=p.evaluate
-  p.wait_for_function("document.querySelector('#goBtn').textContent.includes('TOCCA')")
+  p.wait_for_function("document.querySelector('#goBtn').textContent.includes('TAP')")
   def shot(n):
    if os.getenv('SNAPS'):p.screenshot(scale="css",path='/tmp/'+n+str(w)+'.png')
+  assert ev("document.documentElement.lang==='en' && document.querySelector('#goBtn').textContent==='TAP TO START'")
   shot('title')
   p.tap('#goBtn');p.wait_for_timeout(450)
   print(w,errors,ev('[__G.G.state,__G.cars.filter(c=>Math.hypot(c.x-__G.P.x,c.y-__G.P.y)<19).map(c=>c.col)]'),flush=True)
@@ -27,18 +28,23 @@ with sync_playwright() as pw:
   ev("""()=>{const {G,P,startMission,garages}=__G;for(let i=0;i<100;i++){
    G.mission=null; startMission(); let m=G.mission;
    if(m.type==='deliver' && !garages.some(g=>g.x===m.x && g.y===m.y))throw Error('garage');
-  }G.money=8000;G.heat=6;G.mission={type:'fuga',time:25,reward:2500};hotPause()}""")
+  }G.money=8000;G.heat=6;G.mission={type:'getaway',time:25,reward:2500};hotPause()}""")
   assert ev('__G.G.state')=='pause'
+  assert ev("document.querySelector('#pause h2').textContent==='PAUSED'")
+  if w==873:
+   # Simulate the mission identifier persisted in Alpha 0.8.
+   ev("(()=>{const save=__G.loadSave();save.mission.type='fuga';localStorage.setItem('hotwire97save',JSON.stringify(save))})()")
   p.reload();p.wait_for_selector('#contBtn');shot('resume')
+  assert ev("document.querySelector('#contBtn').textContent.includes('CONTINUE · $8,000')")
   p.tap('#contBtn')
-  assert ev('__G.P.car.col==="#f43932" && __G.G.money===8000 && __G.G.heat>=6 && __G.G.mission.time>23')
+  assert ev('__G.P.car.col==="#f43932" && __G.G.money===8000 && __G.G.heat>=6 && __G.G.mission.time>23 && __G.G.mission.type==="getaway"')
   assert ev('hotBack()')
   p.tap('#zoomChoice');assert ev("__G.G.state==='pause' && localStorage.getItem('hwCamera')==='1'");p.tap('#bigmap')
   ev("__G.endRun('bust')")
   assert ev("(__G.loadSave().money===6000 && __G.loadSave().lives===2)")
   p.reload();p.tap('#contBtn')
   assert ev("!__G.P.car && __G.G.money===6000 && __G.G.lives===2 && !__G.G.mission")
-  ev("__G.G.mission={type:'fuga',time:10,reward:2500};__G.addMoney(31000)")
+  ev("__G.G.mission={type:'getaway',time:10,reward:2500};__G.addMoney(31000)")
   p.wait_for_timeout(400)
   assert ev("__G.G.state==='won' && __G.G.mission.time===10")
   p.tap('#msg')

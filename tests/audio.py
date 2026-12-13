@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  code=code.replace('cp.connect(AC.destination);','cp.connect(AC.destination); window.meter=AC.createAnalyser();cp.connect(meter);window.ctxAudio=AC;')
  p.route('**/*',lambda route:route.fulfill(body=code,content_type='text/html'))
  p.goto('https://appassets.androidplatform.net/index.html')
- p.wait_for_function("document.getElementById('goBtn').textContent.includes('TOCCA')")
+ p.wait_for_function("document.getElementById('goBtn').textContent.includes('TAP')")
  p.tap('#goBtn')
  p.wait_for_timeout(650)
  ev=p.evaluate

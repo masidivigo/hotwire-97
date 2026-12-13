@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.set_content(src)
-    page.wait_for_function('window.__G && document.querySelector("#goBtn").textContent.includes("TOCCA")')
+    page.wait_for_function('window.__G && document.querySelector("#goBtn").textContent.includes("TAP")')
     page.tap('#goBtn')
     print(page.evaluate("""()=>{
       const {render,areaAt,SPAWN,tiles,localCast,routine,castNow,bld,cam,G,P}=__G;

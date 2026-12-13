@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         p.set_content(src)
-        p.wait_for_function('window.__G && document.querySelector("#goBtn").textContent.includes("TOCCA")')
+        p.wait_for_function('window.__G && document.querySelector("#goBtn").textContent.includes("TAP")')
         p.tap('#goBtn')
         assert p.evaluate("""()=>{
           const {P,G,render,cam,SPAWN:{x,y},tileP,gpu,bld,local}=__G;
