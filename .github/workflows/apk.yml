@@ -34,4 +34,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Hotwire97-Android-${{ github.run_number }}
-          path: Hotwire97-Alpha-39.apk
+          path: Hotwire97-Alpha-40.apk

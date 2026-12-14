@@ -3,9 +3,12 @@
 Proposta aperta ai tester. Le caselle indicano verifiche ancora da completare.  
 Proposed milestones. Unchecked items still need verification.
 
-## Alpha 40 · Stabilità / Stability
+## Alpha 40 · Safe Return
 
-- [ ] Aggiornare dalla 36 alla 39 su Android e controllare denaro, garage, lingua e missione. / Upgrade from 36 to 39 on Android and check money, garage, language and mission.
+- [x] Recupero automatico della copia precedente e rilascio dei comandi. / Automatic fallback and control reset.
+- [x] Migrazione simulata dalla 36 e test in Chrome dalla 39 con touch e tastiera. / Simulated migration from 36 and Chrome tests from 39 with touch and keyboard.
+
+- [ ] Aggiornare dalla 36 alla 40 su Android e controllare denaro, garage, lingua e missione. / Upgrade from 36 to 40 on Android and check money, garage, language and mission.
 - [ ] Provare 30 minuti di guida sul Nothing Phone (3a) e un secondo Android, includendo pausa e ripresa. / Drive for 30 minutes on a Nothing Phone (3a) and a second Android, including suspend and resume.
 - [ ] Verificare audio, comandi e mappa su Safari e Chrome. / Check audio, controls and map in Safari and Chrome.
 

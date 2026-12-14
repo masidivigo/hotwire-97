@@ -1,10 +1,12 @@
-# Hotwire ’97 · Alpha 39
+# Hotwire ’97 · Alpha 40
 
-**Street Finds** · Italiano / English · Android 8+ · macOS · Browser
+**Safe Return** · Italiano / English · Android 8+ · macOS · Browser
 
-[Android APK](https://github.com/masidivigo/hotwire-97/raw/main/releases/0.39/Hotwire97-Alpha-39.apk) · [Releases](https://github.com/masidivigo/hotwire-97/releases) · [Roadmap](ROADMAP.md) · [Report a bug / Segnala un problema](https://github.com/masidivigo/hotwire-97/issues/new)
+[Android APK](https://github.com/masidivigo/hotwire-97/releases/download/v0.40.0-alpha/Hotwire97-Alpha-40.apk) · [Releases](https://github.com/masidivigo/hotwire-97/releases) · [Roadmap](ROADMAP.md) · [Report a bug / Segnala un problema](https://github.com/masidivigo/hotwire-97/issues/new)
 
 ## Italiano
+
+**Novità della 40** — Se il salvataggio principale è illeggibile e la copia precedente è valida, sul titolo compare **Recupero disponibile**. Scegli **Continua**. La copia è locale e si azzera iniziando una nuova partita. Pausa e ripresa rilasciano i comandi rimasti premuti.
 
 È il 1997. Parti dal cinema Rialto, rispondi ai telefoni gialli per accettare un incarico o esplora liberamente i cinque quartieri. Si gioca dall’alto, a piedi e in auto. Le partite restano sul dispositivo.
 
@@ -17,6 +19,8 @@ Nella 39 le ammaccature restano dopo il parcheggio e un motore molto danneggiato
 - **Touch** — Usa il comando a sinistra per muoverti e i pulsanti a destra per le azioni. Tocca la minimappa e allarga due dita per ingrandire. Cambia lingua dal menu di pausa.
 
 ## English
+
+**New in 40** — If the main save is unreadable and the previous copy is valid, the title shows **Backup available**. Choose **Continue**. This local backup resets when starting a new game. Pause and resume release held controls.
 
 Start outside the Rialto cinema in 1997. Answer yellow payphones for jobs or explore five districts on foot and by car. This is a top-down arcade game with local saves.
 
@@ -53,7 +57,7 @@ Use Node 22+ for the simulated canvas tests. They cover durability, parking, rar
 
 - **Android** — Set ANDROID_HOME to an SDK with platform 35 and build tools 35.0.0. Use JDK 17 and run `bash build.sh`. Keep your local signing key outside the repository. Push builds use temporary keys. Use the signed release for upgrades.
 - **macOS** — With Xcode installed, run `bash mac/build.sh --smoke` for the native wrapper. The standalone HTML needs only Python 3 to generate.
-- **Verification** — Check downloaded files against [SHA256SUMS](releases/0.39/SHA256SUMS). See the [audio credits](AUDIO.md).
+- **Verification** — Check downloaded files against [SHA256SUMS](releases/0.40/SHA256SUMS). See the [audio credits](AUDIO.md).
 
 ## Credits and license
 

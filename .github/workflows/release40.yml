@@ -1,0 +1,33 @@
+name: Publish Safe Return
+on:
+  push:
+    branches: [main]
+    paths: ['releases/0.40/**', '.github/workflows/release40.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the original signed build and reproduce the desktop file
+        run: |
+          cp releases/0.40/*.apk .
+          python3 game/sync.py --check
+          python3 mac/desktop.py
+          mv Hotwire97-Mac.html Hotwire97-Mac-40.html
+          sha256sum -c releases/0.40/SHA256SUMS
+          unzip -p Hotwire97-Alpha-40.apk assets/index.html | cmp - assets/index.html
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Hotwire97-Alpha-40.apk
+      - name: Publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.40.0-alpha --target "$GITHUB_SHA" --prerelease \
+            --title "Hotwire 97 · Alpha 40 · Safe Return" \
+            --notes-file releases/0.40/notes.md \
+            Hotwire97-Alpha-40.apk Hotwire97-Mac-40.html releases/0.40/SHA256SUMS
