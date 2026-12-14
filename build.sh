@@ -25,7 +25,7 @@ fi
 "$BT/d8" --min-api 26 --lib "$API" --output "$D" $(find "$D/classes" -name '*.class')
 (cd "$D" && zip -q app.apk classes.dex)
 "$BT/zipalign" -f 4 "$D/app.apk" "$D/aligned.apk"
-OUT=Hotwire97-Alpha-17.apk
+OUT=Hotwire97-Alpha-39.apk
 "$BT/apksigner" sign --ks "$KEY" --ks-pass env:HW_PASS --out "$OUT" "$D/aligned.apk"
 "$BT/apksigner" verify --verbose "$OUT"
 "$BT/zipalign" -c 4 "$OUT"

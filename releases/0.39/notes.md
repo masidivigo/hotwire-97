@@ -1,0 +1,3 @@
+**Italiano** · Installa l’APK su Android 8 o successivo oppure apri il file HTML su Mac. In modalità libera apri la mappa, scegli **Auto rare**, sali a bordo e seleziona **Garage**. Parcheggia per registrare il ritrovamento. Prova anche i nuovi imprevisti stradali e i danni progressivi. Questa è una versione di prova. Conserva i dati della partita se Android rifiuta l’aggiornamento.
+
+**English** · Install the APK on Android 8 or later or open the HTML file on your Mac. In free roam open the map, select **Rare cars**, enter the car and choose **Garage**. Park to register the find. Look out for breakdowns, faulty signals and progressive vehicle damage. This is a test build. Keep your save data if Android rejects the update.

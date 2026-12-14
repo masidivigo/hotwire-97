@@ -6,7 +6,7 @@ src=(root/'assets/index.html').read_text()
 def replace(a,b):
     global src
     if a not in src: raise ValueError(a)
-    src=src.replace(a,b)
+    src=''.join(line if line.startswith('const itText=') else line.replace(a,b) for line in src.splitlines(True))
 def cut(a,b,value):
     global src
     src=src[:src.index(a)]+value+src[src.index(b,src.index(a)):]
@@ -50,7 +50,7 @@ addEventListener('keydown',e=>{
 """)
 replace('CONFIRM NEW GAME','PRESS N AGAIN TO CONFIRM')
 replace('TAP TO START','ENTER  ·  START GAME')
-replace('ALPHA 0.17 · STREET LIFE','MAC  /  ALPHA 0.17')
+replace('ARCADE &nbsp; / &nbsp; ALPHA','ARCADE &nbsp; / &nbsp; MAC  /  ALPHA')
 replace('Tap the map to resume','Press P or Enter to resume')
 replace('Tap to restart','Press Enter to restart')
 replace('WASD · Move     E · Enter or exit     P · Map     M · Sound','F  Full screen     /     M  Sound     /     N  New game')
@@ -61,7 +61,7 @@ replace('<p id="help"></p>',"""<div class="keys">
 <div><kbd>E</kbd> Enter / exit &nbsp; <kbd>Space</kbd> Punch / fire / handbrake</div>
 <div><kbd>P</kbd> Pause and map &nbsp; <kbd>C</kbd> Story &nbsp; <kbd>R</kbd> FM &nbsp; <kbd>J</kbd> Job &nbsp; <kbd>V</kbd> Camera &nbsp; <kbd>Q</kbd> Cycle gear</div>
 </div><p id="help"></p>""")
-replace('</style>',"""#title h1{font-size:min(9vw,15vh)}
+replace('#driveChoice{cursor:pointer;',"""#title h1{font-size:min(9vw,15vh)}
 #cover{margin-bottom:14vh}
 #title .go,#contBtn{margin-top:2.5vh;font-size:clamp(13px,1.35vw,21px);padding:1.75vh 1vw}
 #title p{font-size:clamp(12px,1.28vw,19px)}
@@ -73,11 +73,7 @@ kbd{font:inherit;font-weight:bold;color:#ffda60}
 #touch{display:none!important}
 @media(max-height:540px){.keys{display:none}#cover{margin-bottom:0}#title h1{font-size:13vh}}
 @media(max-aspect-ratio:1/1){#cover{margin-left:5vw;width:90vw}.keys{left:5vw}#title #help{white-space:normal}}
-</style>""")
+#driveChoice{cursor:pointer;""")
 replace('Math.round(Math.min(w, h) / 230)','Math.round(Math.min(w, h) / 285)')
-replace("  const px=P.x-cx,py=P.y-cy;", "  const px=P.x-cx,py=P.y-cy;")
-replace("  const w = innerWidth, h = innerHeight;", "  const w = innerWidth, h = innerHeight;")
-replace('function toggleSound() { muted = !muted;',"""function toggleSound() { muted = !muted;""")
 replace('</body>', '<!--\n'+(root/'LICENSE').read_text().replace('--','- -')+'\n-->\n</body>')
-src=re.sub(r'<meta name="claude:search".*?\n','',src)
 (root/'Hotwire97-Mac.html').write_text(src)

@@ -115,9 +115,9 @@ const crews=(()=>{
     }
     const label=near?g.lead+' · '+greeting(side):g.name+' / '+(kind===2&&!rival?'JOINT SHOW':titles[kind]);
     ctx.font='bold 5px monospace';ctx.textAlign='center';
-    const w=ctx.measureText(label).width+6,px=clamp(x-cx,w/2+2,viewW/cam.z-w/2-2),py=y-cy-17-Math.abs(Math.sin(a))*11;
+    const w=ctx.measureText(tr(label)).width+6,px=clamp(x-cx,w/2+2,viewW/cam.z-w/2-2),py=y-cy-17-Math.abs(Math.sin(a))*11;
     fr(ctx,px-w/2,py,w,9,'#0c1026ed');fr(ctx,px-w/2,py+8,w,1,g.color);
-    ctx.fillStyle=g.color;ctx.fillText(label,px,py+6);
+    ctx.fillStyle=g.color;ctx.fillText(tr(label),px,py+6);
     ctx.restore();
   }
   return {reset,card,choices,finish,tick,draw,greeting,get scene(){return scene}};

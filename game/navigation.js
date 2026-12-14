@@ -86,7 +86,7 @@ const navigation=(()=>{
   function target(){
     const m=G.mission;
     if(!m)return pin;
-    if(!['story','shift','deliver'].includes(m.type))return null;
+    if(!['story','shift','deliver','trial'].includes(m.type))return null;
     return {x:m.x,y:m.y,name:m.who|| (m.type==='deliver'?'GARAGE':m.kind.toUpperCase())};
   }
   function sync(){
@@ -109,24 +109,24 @@ const navigation=(()=>{
     g.beginPath();g.moveTo((here().x-x)*scale,(here().y-y)*scale);
     for(const a of route)g.lineTo((a.x-x)*scale,(a.y-y)*scale);
     g.lineTo((goal.x-x)*scale,(goal.y-y)*scale);
-    g.strokeStyle='#071525cb';g.lineWidth=width+1.6;g.stroke();
+    g.strokeStyle='#071525cb';g.lineWidth=width+Math.min(1.6,width*.85);g.stroke();
     g.strokeStyle=color();g.lineWidth=width;g.stroke();
     g.restore();
   }
-  function map(g,wx=0,wy=0,small=false){
+  function map(g,wx=0,wy=0,small=false,k=1){
     if(!goal)return;
-    trace(g,wx*TILE,wy*TILE,1/TILE,small?1.55:4.5);
+    trace(g,wx*TILE,wy*TILE,1/TILE,small?1.55:4.5*k);
     const x=goal.x/TILE-wx,y=goal.y/TILE-wy;
-    const r=small?2.45:8;
-    circ(g,x,y,r+1.1,'#0c1825');circ(g,x,y,r,color());circ(g,x,y,r*.45,'#0e2531');
+    const r=small?2.45:8*k;
+    circ(g,x,y,r+1.1*k,'#0c1825');circ(g,x,y,r,color());circ(g,x,y,r*.45,'#0e2531');
   }
   function street(cx,cy,inV){
     if(!goal)return;
     const c=color();
     if(route.length&&gap(here(),goal)>24){
-      ctx.save();ctx.globalAlpha=.58;
-      trace(ctx,cx,cy,1,1.4);
-      ctx.globalAlpha=.96;
+      ctx.save();ctx.globalAlpha=.25;
+      trace(ctx,cx,cy,1,1.1);
+      ctx.globalAlpha=.42;
       for(let i=1;i<route.length;i++){
         const a=route[i-1],b=route[i];
         if(!inV(a.x,a.y,9)||gap(a,here())<13||gap(a,goal)<24)continue;
@@ -158,12 +158,12 @@ const navigation=(()=>{
     return null;
   }
   function controls(){
-    $('setPin').textContent=placing?'CANCEL':'SET PIN';
+    $('setPin').textContent=tr(placing?'CANCEL':'SET PIN');
     $('setPin').setAttribute('aria-pressed',String(placing));
     $('bigmap').style.cursor=placing?'crosshair':'pointer';
     $('clearPin').disabled=!pin;
-    $('routeNote').textContent=placing?'Tap a street on the map':G.mission?
-      (pin?'After job · '+pin.name:goal?'Job · '+goal.name:'Job in progress'):pin?pin.name:'Select a destination';
+    $('routeNote').textContent=tr(placing?'Tap a street on the map':G.mission?
+      (pin?'After job · '+pin.name:goal?'Job · '+goal.name:'Job in progress'):pin?pin.name:'Select a destination');
   }
   function savePin(t){
     pin=t;placing=false;sync();writeSave();drawBigMap();
@@ -181,7 +181,7 @@ const navigation=(()=>{
     savePin({...p,name:boroughs[areaAt(p.x,p.y)].name+' PIN',manual:true});
   }
   function pause(){
-    placing=false;sync();controls();
+    placing=false;sync();controls();trial.ui();pads.sync();arcade.pause();
   }
   function shortcuts(){
     $('destinations').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -195,14 +195,15 @@ const navigation=(()=>{
       choose(WW*(e.clientX-box.left)/box.width,WH*(e.clientY-box.top)/box.height);
     });
     for(const b of document.querySelectorAll('[data-destination]')){
+      b.dataset.baseLabel=original.find(([n])=>n.parentNode===b)?.[1];
       b.onclick=()=>{
         const k=b.dataset.destination;
-        const item=k==='home'?SPAWN:k==='paint'?garages.filter(g=>g.cd<=0).sort((a,b)=>gap(a,here())-gap(b,here()))[0]:stores.find(s=>s.id===Number(k));
-        if(!item){$('routeNote').textContent='No garage available';return}
-        savePin({x:item.x,y:item.y,name:b.textContent.toUpperCase(),manual:true});
+        const item=night.sites[k]?night.sites[k]:k==='palm'?home.villa:k==='house'?home.door:k==='bus'?city.nearestStop():k==='home'?SPAWN:k==='paint'?garages.filter(g=>g.cd<=0).sort((a,b)=>gap(a,here())-gap(b,here()))[0]:stores.find(s=>s.id===Number(k));
+        if(!item){$('routeNote').textContent=tr(k==='bus'?'No stop nearby':'No garage available');return}
+        savePin({x:item.x,y:item.y,name:(b.dataset.baseLabel||b.textContent).toUpperCase(),manual:true});
       };
     }
   }
   shortcuts();
-  return {reset,sync,street,cue,arrow,map,controls,pause,get pin(){return pin},get goal(){return goal},get route(){return route}};
+  return {savePin,reset,sync,street,cue,arrow,map,controls,pause,get pin(){return pin},get goal(){return goal},get route(){return route}};
 })();

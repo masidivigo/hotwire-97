@@ -1,4 +1,17 @@
 // Arcade vehicle dynamics. Transient suspension and particles are never serialized.
+function vehicleMass(c){
+   if(c.municipal==='bus')return 4.5;
+   if(c.municipal==='waste'||c.sub==='fire')return 3.5;
+   if(c.sub==='amb')return 2.25;
+   if(c.kind==='police')return 1.25;
+   switch(c.body){
+     case 'mini':return .75;
+     case 'racer':case 'sports':return .95;
+     case 'pickup':return 1.45;
+     case 'van':return 1.8;
+     default:return 1.1;
+   }
+ }
 const handling=(()=>{
   let springs=new WeakMap(),debris=[],props=[],grid=new Map(),seed=97;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -31,24 +44,35 @@ const handling=(()=>{
     const p=state(c),wet=weather.wetness();
     const tall=c.body==='van'||c.body==='pickup'||c.sub==='fire'||c.sub==='amb';
     const sport=c.body==='sports'||c.body==='racer';
-    const weight=tall?1.18:sport?.82:1;
+    const mass=vehicleMass(c),weight=clamp(Math.sqrt(mass),.85,1.65);
+    const agility=clamp(1.12-.19*(mass-1)+(sport?.055:0),.68,1.22);
+    const accel=c.acc*engine39(c)/clamp(Math.pow(mass,.22),.93,1.38);
     const steps=Math.max(1,Math.ceil(dt*120)),h=dt/steps;
     for(let i=0;i<steps;i++){
       const forward=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a),speed=Math.abs(forward);
-      const motion=clamp(speed/28,0,1);
-      const surface=1-wet*(.23+.10*motion);
-      p.steer+=(steer-p.steer)*(1-Math.exp(-h*(sport?23:17)));
-      const turn=c.turn*p.steer*motion/(1+speed/200)*(forward<0?-1:1);
-      c.a+=turn*h*(1+clamp(p.pitch,-1,1)*.075+(hb?.13:0));
+      const motion=clamp(speed/15,0,1);
+      const surface=1-wet*(.17+.08*motion);
+      const response=steer*p.steer<=0||Math.abs(steer)<Math.abs(p.steer)?55:32/weight;
+      p.steer+=(steer-p.steer)*(1-Math.exp(-h*response));
+      const slide=hb?clamp((speed-16)/38,0,1):0;
+      const turn=profiles[profile].turn*c.turn*p.steer*motion*agility*(1.12-.25*clamp(speed/145,0,1))*(forward<0?-1:1);
+      c.a+=turn*h*(1+.34*slide);
+      if(!steer&&!hb&&forward>27&&profile!==2&&!c.yaw){
+        const offset=wrap(Math.round(c.a/(Math.PI/2))*Math.PI/2-c.a);
+        if(Math.abs(offset)<(profile===0?.12:.055))c.a+=offset*(1-Math.exp(-h*7));
+      }
       const dx=Math.cos(c.a),dy=Math.sin(c.a);
       let s=c.vx*dx+c.vy*dy,side=c.vy*dx-c.vx*dy;
       const before=s;
-      if(hb)s=brake(s,275*surface*h);
+      if(INP.service&&c===P.car)s=brake(s,365*surface*h/weight);
+      else if(hb)s=brake(s,(235-slide*129)*surface*h/weight);
       else if(Math.abs(gas)>.05){
         const reverse=gas<0;
         if(s*gas<0&&Math.abs(s)>4)s=brake(s,300*surface*Math.abs(gas)*h);
-        else s+=c.acc*(reverse?.7:1)*gas*h*(1-.12*wet);
-      }else s=brake(s,(c.soft?170:50)*h*(1-wet*.18));
+        else s+=accel*(reverse?.65:1)*gas*h*(1-.09*wet);
+      }else s=brake(s,(c.soft?215:65)*h*(1-wet*.18));
+      const ceiling=c.maxV*profiles[profile].cap;
+      if(s>ceiling)s=before<=ceiling?ceiling:Math.max(ceiling,Math.min(s,before-180*h));
       s=clamp(s,-c.maxV*.4,c.maxV);
       // Transfer load to the front axle under braking and the outside wheels in a turn.
       const pitch=clamp((before-s)/Math.max(.001,245*h),-1,1)*weight;
@@ -57,9 +81,9 @@ const handling=(()=>{
       p.dp+=((pitch-p.pitch)*stiffness-16*p.dp)*h;
       p.dr+=((roll-p.roll)*stiffness-15*p.dr)*h;
       p.pitch+=p.dp*h;p.roll+=p.dr*h;
-      const grip=(sport?8.3:tall?6.6:7.6)*(1-.13*Math.abs(p.roll)-.08*Math.abs(p.pitch));
-      const lateral=hb&&speed>18?1.92:grip;
-      side*=Math.exp(-h*lateral*(1-.44*wet*motion));
+      const grip=(sport?13.5:tall?10.3:12.4)*(1-.13*Math.abs(p.roll)-.08*Math.abs(p.pitch));
+      const lateral=slide?3.1+(1-slide)*5:grip*profiles[profile].grip*1.15;
+      side*=Math.exp(-h*lateral*(1-.30*wet*motion));
       if(Math.abs(s)<3&&hb)side=brake(side,125*surface*h);
       c.vx=dx*s-dy*side;c.vy=dy*s+dx*side;c.lat=Math.abs(side);
     }
@@ -126,7 +150,7 @@ const handling=(()=>{
         const f=o.lamp?.88:.965;
         c.vx*=f;c.vy*=f;state(c).dp+=4;
         for(let n=0;n<9;n++)emit(o.lamp?'spark':'paper',o.x,o.y,(rnd()-.5)*53+c.vx*.22,(rnd()-.5)*53+c.vy*.22,.44+rnd()*.56);
-        sample('metal',o.x,o.y,.32,210,o.lamp?.93:1.26);
+        collisionSound(o.x,o.y,Math.min(85,speed*.62),'prop');
       }
     }
   }

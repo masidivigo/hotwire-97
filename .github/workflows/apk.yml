@@ -32,7 +32,6 @@ jobs:
           fi
           bash build.sh
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
         with:
-          name: Hotwire97-Android
-          path: Hotwire97-Alpha-17.apk
+          name: Hotwire97-Android-${{ github.run_number }}
+          path: Hotwire97-Alpha-39.apk

@@ -122,8 +122,8 @@ const fm=(()=>{
     channel.gain.setTargetAtTime(now<until?.064:.24,now,.08);
   }
   function ui(){
-    $('band').textContent=['FM OFF','WAVE 97','PULSE FM'][station];
-    $('airline').textContent=caption&&AC&&AC.currentTime<until?caption:station?['','Midnight Transfer','Second Shift'][station]:'Tap to tune';
+    $('band').textContent=tr(['FM OFF','WAVE 97','PULSE FM'][station]);
+    $('airline').textContent=tr(caption&&AC&&AC.currentTime<until?caption:station?['','Midnight Transfer','Second Shift'][station]:'Tap to tune');
   }
   return {reset,tune,news,sound,ui,get station(){return station},get caption(){return caption}};
 })();

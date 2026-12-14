@@ -307,12 +307,12 @@ const streetArt=(()=>{
         ctx.scale(i===0?1:-1,1);
         path(ctx,[7,-2.8,5.6,-1.9,6.1,-.9,4.4,.8,6.5,-.35,6.2,-1.4,7.4,-1.8],'#352e36c9');
         path(ctx,[6.7,-2.65,5.6,-1.82,6,-.9,4.45,.8],'#e1d4b8',.22);
-        if(n>.12||loss>.4){
+        if(n>=.2||loss>=.32){
           fr(ctx,6.29,-3.3,1.35,1.6,'#16161e');
           path(ctx,[7.8,-2,6.37,-1,7,.5,6.53,2,7.82,2.7],'#252533');
           path(ctx,[7.7,-2,6.72,-1,7.35,.5,6.8,2,7.82,2.7],'#aba69d',.32);
         }
-        if(n>.28||loss>.6){
+        if(n>=.4||loss>=.48){
           const u=i?3.92:2.91;
           for(const [x,y] of [[-.94,-2.1],[.74,-1.92],[-1,1.93],[.74,2.8],[.55,.7]]){
             path(ctx,[u,-.3,u+x*.39,-.2+y*.6,u+x,y],'#e4faffcf',.16);
@@ -330,7 +330,19 @@ const streetArt=(()=>{
       }
       ctx.restore();
     }
-    if(loss>.62&&!c.burn){
+    if(loss>=.4&&Math.max(marks[0],marks[1])>.05){
+      const front=marks[0]>=marks[1];
+      ctx.save();ctx.scale(front?1:-1,1);
+      const bend=clamp(loss*2-0.65,0,1.3);
+      path(ctx,[7.85,-3.6,7.85,3.55,7.2,2,7.1-bend,.5,7.45,-1.8],'#101823ef');
+      path(ctx,[7.4,-3,6.45,-1.8,7.1-bend,.5,7.28,2.7],'#ffe7c0',.32);
+      if(loss>=.6){
+        path(ctx,[4,-2.8,5.6,-1.5,4.7,.35,6.3,1.8,4,2.7],'#1b2432bc');
+        fr(ctx,6.35,1.86,1.4,1.45,'#131720')
+      }
+      ctx.restore()
+    }
+    if(loss>=.6&&!c.burn){
       const ca=Math.cos(c.a),sa=Math.sin(c.a);
       const dx=clamp(-c.vx*.085,-10,10)+2,dy=clamp(-c.vy*.085,-10,10)-9;
       for(let n=0;n<6;n++){

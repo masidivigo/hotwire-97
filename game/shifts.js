@@ -70,7 +70,7 @@ const shifts=(()=>{
     const tip=c.hp>=m.hp?150:0;
     const n=++record[m.kind],local=stories.shift(m),pay=m.reward+local+tip+(n%3===0?300:0);
     G.mission=null;G.boothCd=5;
-    addMoney(pay,undefined,undefined,true);
+    addMoney(pay,undefined,undefined,true);arcade.award(pay,"SHIFT",true);
     toast(roles[m.kind].name+' #'+n+'  +$'+fmt(pay)+(local?' · REP +$'+local:'')+(n%3===0?' · Shift bonus':tip?' · Clean run':''),3000);
     writeSave();
   }
@@ -110,7 +110,7 @@ const shifts=(()=>{
     }
     ctx.font='bold 6px sans-serif';ctx.textAlign='center';
     const name=m.kind==='fire'?'FIRE':m.kind==='amb'?(m.loaded?'CLINIC':'EMS'):(m.loaded?'STOP':'TAXI!');
-    fr(ctx,u-14,v-18,28,9,'#101525');ctx.fillStyle=color;ctx.fillText(name,u,v-11);
+    fr(ctx,u-14,v-18,28,9,'#101525');ctx.fillStyle=color;ctx.fillText(tr(name),u,v-11);
     ctx.restore();
   }
   return {reset,start,role,tick,label,draw,get record(){return record}};

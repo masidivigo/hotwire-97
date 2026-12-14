@@ -10,7 +10,7 @@ html = root / "assets/index.html"
 source = html.read_text(encoding="utf-8")
 output = source
 for name in ("living-city.js", "shifts.js", "stories.js", "broadcast.js", "street-art.js", "patrol.js", "handling.js", "navigation.js", "crews.js"):
-    start, end = f"// BEGIN {name}\n", f"// END {name}"
+    start, end = f"// BEGIN {name}\n", ("// Rialto live." if name == "crews.js" else f"// END {name}")
     if output.count(start) != 1 or output.count(end) != 1:
         raise SystemExit(f"Missing or duplicate markers for {name}")
     before, body = output.split(start)
