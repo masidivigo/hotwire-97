@@ -290,7 +290,7 @@ html[lang=it] #title .go,html[lang=it] #contBtn{font-size:clamp(11px,3.8vh,19px)
 <div class="ov" id="title"><button id="langStart" type="button"></button>
   <canvas id="sky" width="480" height="216"></canvas>
   <div id="cover">
-    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.39 · STREET FINDS</div>
+    <div class="edition">◆ &nbsp; ARCADE &nbsp; / &nbsp; ALPHA 0.40 · SAFE RETURN</div>
     <h1>HOTWIRE<span>97</span></h1>
     <p>Answer the yellow payphones. Take on jobs.<br>Earn cash. Build your <b>dream garage</b>.</p>
     <div id="contBtn"></div>
@@ -4457,6 +4457,7 @@ const K = {}; let actP = false; const stick = { x: 0, y: 0, id: null, ox: 0, oy:
 let INP = { mx: 0, my: 0, brake: false };
 addEventListener('keydown', e => {
   if(interior&&G.state==='play'&&shopKey(e.code)){e.preventDefault();return}
+  if(G.state==='pause'){if(!e.repeat&&['KeyP','Escape','Enter'].includes(e.code))setPause(false);return}
   if (e.repeat) { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return; }
   if(stories.key(e.code)){e.preventDefault();return}
   if(e.code==='KeyJ')shifts.start();
@@ -4471,7 +4472,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { K[e.code] = false; });
 addEventListener('blur', () => { for (const k in K) K[k] = false; if (G.state === 'play') setPause(true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') setPause(true); });
+document.addEventListener('visibilitychange', () => { if(document.hidden)window.hotPause?.(); });
 const zone = $('zone'), sbase = $('sbase'), skn = $('skn');
 function stickMove(e) {
   let dx = e.clientX - stick.ox, dy = e.clientY - stick.oy; const m = Math.hypot(dx, dy), R = 50;
@@ -4543,11 +4544,11 @@ const pads=(()=>{
   return {sync,input,reset,get enabled(){return enabled},get active(){return !!active}};
 })();
 
-zone.addEventListener('pointerup', stickEnd); zone.addEventListener('pointercancel', stickEnd);
+zone.addEventListener('pointerup', stickEnd); zone.addEventListener('pointercancel', stickEnd); zone.addEventListener('lostpointercapture',stickEnd);
 function holdBtn(el, on, off) {
   el.addEventListener('pointerdown', e => { e.preventDefault(); audio(); el.classList.add('p'); on(); try { el.setPointerCapture(e.pointerId); } catch (x) {} });
   const u = e => { el.classList.remove('p'); off && off(); };
-  el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u);
+  el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u); el.addEventListener('lostpointercapture',u);
 }
 holdBtn($('bAct'), () => { actP = true; });
 holdBtn($('bBrk'), () => { K.brk = true; }, () => { K.brk = false; });
@@ -4582,6 +4583,7 @@ function releaseControls(){
 window.hotPause=()=>{
   if(encore.active)encore.exit();
   if(G.state==='play')setPause(true);
+  else {releaseControls();if(G.state==='story'||G.state==='won')writeSave()}
   if(AC && AC.state==='running')AC.suspend().catch(()=>{});
 };
 const jumps36=(()=>{
@@ -4853,14 +4855,14 @@ const atlas35=(()=>{
 window.hotBack=()=>{
   if(atlas35.open){atlas35.resume();return true}
   if(encore.active){encore.exit();return true}
-  if(G.state==='story'){stories.close();return}
+  if(G.state==='story'){stories.close();return true}
   if(G.state==='play'&&exitMenu())return true;
   if(G.state==='play'){setPause(true);return true;}
   return false;
 };
 addEventListener('pagehide',window.hotPause);
 function togglePause() { if (G.state === 'play') setPause(true); else if (G.state === 'pause') setPause(false); }
-function setPause(p) { if(!p&&atlas35.open)atlas35.close(); if (p && G.state === 'play') { $('radio').hidden=true;writeSave(); releaseControls(); G.state = 'pause'; updateAudio(); if(MASTER)MASTER.gain.setTargetAtTime(0,AC.currentTime,.012); navigation.pause();drawBigMap(); $('pause').style.display = 'flex'; } else if (!p && G.state === 'pause') { audio(); if(MASTER)MASTER.gain.setTargetAtTime(muted?0:.85,AC.currentTime,.012); G.state = 'play'; $('pause').style.display = 'none'; last = performance.now(); } }
+function setPause(p) { if(!p&&atlas35.open)atlas35.close(); if (p && G.state === 'play') { $('radio').hidden=true;writeSave(); releaseControls(); G.state = 'pause'; updateAudio(); if(MASTER)MASTER.gain.setTargetAtTime(0,AC.currentTime,.012); navigation.pause();drawBigMap(); $('pause').style.display = 'flex'; } else if (!p && G.state === 'pause') { releaseControls(); audio(); if(MASTER)MASTER.gain.setTargetAtTime(muted?0:.85,AC.currentTime,.012); G.state = 'play'; $('pause').style.display = 'none'; last = performance.now(); } }
 function readInput() {
   let mx = 0, my = 0;
   if (K.ArrowLeft || K.KeyA) mx -= 1; if (K.ArrowRight || K.KeyD) mx += 1;
@@ -5031,7 +5033,7 @@ const home=(()=>{
    else if(action==='DRIVE')drive(i);
    else if(action==='REST')rest();
    else if(action==='EXIT')leaveStore();
-   else{writeSave();note('Game saved at home')}
+   else{note(writeSave()?'Game saved at home':italian?'Salvataggio non riuscito':'Save failed')}
  }
  function icon(g,x,y,size){
    g.save();g.translate(x,y);g.scale(size,size);
@@ -6443,14 +6445,53 @@ function updateCrates(dt) {
 
 /* Local saves */
 const SAVEK = 'hotwire97save';
-function loadSave(){
-  try {
-    const v=JSON.parse(localStorage.getItem(SAVEK));
-    if(!v || ![1,2].includes(v.v) || !(v.lives>0) || !Number.isFinite(v.money)) return null;
+const BACKUP40=SAVEK+'.previous';
+let recovered40=false, storageWarning40=false;
+function decode40(raw){
+  try{
+    const v=JSON.parse(raw);
+    if(!v||![1,2].includes(v.v)||!Number.isFinite(v.lives)||v.lives<=0||!Number.isFinite(v.money))return null;
+    if(v.v===2){
+      for(const field of ['booths','crates','cooldown','homeCars'])if(v[field]!=null&&!Array.isArray(v[field]))return null;
+      for(const item of [v.pos,v.car,v.parked]){
+        if(item!=null&&![item.x,item.y,item.a,item.hp].every(Number.isFinite))return null;
+      }
+    }
     return v;
-  } catch(e){ return null; }
+  }catch{return null}
 }
-function writeSave(){
+function loadSave(){
+  recovered40=false;
+  try{
+    const current=decode40(localStorage.getItem(SAVEK));
+    if(current)return current;
+    const previous=decode40(localStorage.getItem(BACKUP40));
+    recovered40=!!previous;
+    return previous;
+  }catch{return null}
+}
+function save40(state,fresh){
+  try{
+    const data=JSON.stringify(state);
+    if(!decode40(data))throw Error('Invalid state');
+    const old=localStorage.getItem(SAVEK);
+    // Keep a known good snapshot even if a damaged primary is being replaced.
+    if(!fresh&&old!==data&&decode40(old)){
+      try{localStorage.setItem(BACKUP40,old)}catch{}
+    }
+    localStorage.setItem(SAVEK,data);
+    if(fresh){
+      try{localStorage.setItem(BACKUP40,data)}catch{localStorage.removeItem(BACKUP40)}
+    }
+    storageWarning40=false;
+    return true;
+  }catch{
+    if(!storageWarning40)toast(italian?'Salvataggio non riuscito':'Could not save your game',4000);
+    storageWarning40=true;
+    return false;
+  }
+}
+function writeSave(fresh=false){
   if(!['play','end','won','pause','story'].includes(G.state)||G.lives<=0) return;
   const reset=G.state==='end', pos=P.car||P;
   const state={v:2,arcade:arcade.data,homeCars:home.slots,...home.estate,pin:navigation.pin,story:stories.file,shifts:shifts.record,fleet,bank,earnings,lease,rent,money:G.money,lives:G.lives,mult:G.mult,nextLife:G.nextLife,time:G.time,
@@ -6459,10 +6500,9 @@ function writeSave(){
     trace:reset?null:dispatch33.save(),mission:reset?null:G.mission,car:reset?null:P.car,
     parked:reset||P.car?null:cars.find(c=>!c.drv&&c.kind!=='wreck'&&Math.hypot(c.x-P.x,c.y-P.y)<24),
     pos:reset?null:{x:pos.x,y:pos.y,a:pos.a,hp:P.hp}};
-  try{localStorage.setItem(SAVEK,JSON.stringify(state));}
-  catch(e){toast('Could not save your game');}
+  return save40(state,fresh===true);
 }
-function clearSave(){try{localStorage.removeItem(SAVEK);}catch(e){}}
+function clearSave(){for(const key of [BACKUP40,SAVEK])try{localStorage.removeItem(key)}catch{}}
 function applySave(v){
   if(!v)return;
   for(const field of ['money','lives','mult','nextLife','time','heat','crimeCd','boothCd'])
@@ -6488,7 +6528,7 @@ function setupTitle() {
   $('goBtn').textContent = tr(v ? 'NEW GAME' : 'TAP TO START');
   const cb = $('contBtn'); cb.style.display = v ? 'block' : 'none';
   if (v) cb.textContent = tr('CONTINUE · $' + fmt(v.money) + ' · x' + v.mult + ' · ' + v.lives + (v.lives===1?' life':' lives'));
-  $('rec').textContent = tr(best ? 'BEST $' + fmt(best) : '');
+  $('rec').textContent = recovered40?(italian?'RECUPERO DISPONIBILE':'BACKUP AVAILABLE'):tr(best ? 'BEST $' + fmt(best) : '');
 }
 function drawBigMap() {
   const c = $('bigmap'); if (c.width !== TW) { c.width = TW; c.height = TH; } const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height);
@@ -6894,8 +6934,8 @@ function startGame(cont) {
   applySave(save);dispatch33.restore(save?.trace);arcade.reset(save);
   populateDistricts();
   patrol.reset();handling.reset();city.reset();shifts.reset(save);stories.reset(save);fm.reset();navigation.reset(save);rare39.stock(true);
-  writeSave();
-  toast(save?'Game resumed':TOUCH?'Tap ENTER to get in the red car':'Stand by a car and press E',2600);
+  const recovered=save&&recovered40;
+  if(writeSave(!save))toast(recovered?(italian?'Ripristinato il salvataggio precedente':'Previous save restored'):save?'Game resumed':TOUCH?'Tap ENTER to get in the red car':'Stand by a car and press E',2600);
 
 }
 

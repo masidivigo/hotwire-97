@@ -1,0 +1,24 @@
+name: Save and resume
+on:
+  push:
+    branches: [main, alpha-40]
+    paths: ['assets/index.html', 'tests/return40.py', 'mac/desktop.py', '.github/workflows/continuity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python3 game/sync.py --check
+          python3 mac/desktop.py
+          git show v0.39.0-alpha:assets/index.html > "$RUNNER_TEMP/legacy.html"
+          python3 -m venv "$RUNNER_TEMP/test"
+          "$RUNNER_TEMP/test/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/test/bin/python" tests/return40.py "$RUNNER_TEMP/legacy.html"
